@@ -1,0 +1,7 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens (fonts, palette, radii, spacing) are intentionally empty:
+ * the visual design is pending (docs/frontend/diseno.md, ADR-0005).
+ * When it is approved, declare them here with `@theme` and nowhere else.
+ */

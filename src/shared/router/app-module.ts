@@ -1,0 +1,21 @@
+import type { AnyRoute } from '@tanstack/react-router';
+import type { TenantRole } from '../auth/session.schema';
+
+export interface NavItem {
+  to: string;
+  label: string;
+  order: number;
+  /** Roles that see the item. Empty/undefined: any signed-in user. */
+  roles?: readonly TenantRole[];
+}
+
+/**
+ * What a module exposes to the app. Modules never import each other: the
+ * router (`src/router.tsx`) is the only place that joins them.
+ */
+export interface AppModule {
+  name: string;
+  createPublicRoutes?: (parent: AnyRoute) => AnyRoute[];
+  createProtectedRoutes?: (parent: AnyRoute) => AnyRoute[];
+  navItems?: readonly NavItem[];
+}
