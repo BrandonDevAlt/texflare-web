@@ -47,7 +47,7 @@ Usuario de demo (seed del backend): `owner@norte.demo` / `demo-password-123`.
 ```text
 src/
 ├── main.tsx · app.tsx · router.tsx
-├── modules/        # un módulo por área de negocio (hoy: auth, dashboard)
+├── modules/        # un módulo por área de negocio (hoy: auth, dashboard, tenants)
 │   └── <feature>/  # index.ts, routes.tsx, pages/, forms/, (components/, api/)
 └── shared/         # api, auth, config, layout, ui, lib, router, testing
 ```
@@ -68,5 +68,5 @@ Reglas (las hace cumplir `src/architecture.test.ts`):
 ## Notas
 
 - La sesión es una cookie `HttpOnly`; no se guarda ningún token en el navegador.
-- `GET /auth/me` no tiene esquema de respuesta en el OpenAPI; su forma se valida en `shared/auth/session.schema.ts` hasta que el backend la documente.
+- El OpenAPI no declara cuerpos de respuesta (se generan como `void`); la app los valida con Zod en el borde (`shared/api/response-schemas.ts`, `shared/auth/session.schema.ts`, `modules/*/api/schemas.ts`).
 - Estilos: sin tokens de diseño todavía (`src/styles/globals.css`). Los componentes de `shared/ui` son neutros.

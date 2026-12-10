@@ -41,4 +41,21 @@ describe('visibleNavItems', () => {
       ['/'],
     );
   });
+
+  it('shows superadmin-only items just to the superadmin', () => {
+    const platform: NavItem[] = [
+      {
+        to: '/admin/tenants',
+        label: 'Negocios',
+        order: 990,
+        superadminOnly: true,
+      },
+    ];
+    expect(visibleNavItems(platform, user(['owner']))).toEqual([]);
+    expect(
+      visibleNavItems(platform, { ...user([]), isSuperadmin: true }).map(
+        (i) => i.to,
+      ),
+    ).toEqual(['/admin/tenants']);
+  });
 });

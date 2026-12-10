@@ -1,0 +1,75 @@
+import { useState } from 'react';
+import { describeError } from '@/shared/api/error-message';
+import { roleLabels } from '@/shared/lib/labels';
+import { Alert } from '@/shared/ui/alert';
+import { Button } from '@/shared/ui/button';
+import { useSetMemberRoles } from '../api/mutations';
+import type { Member } from '../api/schemas';
+import {
+  assignableRoles,
+  isAssignable,
+  sameRoles,
+  toggleRole,
+  type AssignableRole,
+} from '../forms/roles';
+
+export function MemberRow({ member }: { member: Member }) {
+  const saved = member.roles.filter(isAssignable);
+  const [draft, setDraft] = useState<AssignableRole[]>(saved);
+  const [error, setError] = useState<string | undefined>();
+  const [done, setDone] = useState(false);
+  const setRoles = useSetMemberRoles();
+
+  async function save() {
+    setError(undefined);
+    setDone(false);
+    try {
+      await setRoles.mutateAsync({ id: member.membershipId, roles: draft });
+      setDone(true);
+    } catch (cause) {
+      setError(describeError(cause, { 404: 'El miembro ya no existe.' }));
+    }
+  }
+
+  return (
+    <tr>
+      <td>{member.email}</td>
+      <td>{member.isActive ? 'Activo' : 'Inactivo'}</td>
+      <td>
+        {member.isOwner ? (
+          <span>{roleLabels.owner}</span>
+        ) : (
+          <fieldset className="flex flex-wrap gap-3">
+            <legend className="sr-only">Roles de {member.email}</legend>
+            {assignableRoles.map((role) => (
+              <label key={role} className="flex items-center gap-1">
+                <input
+                  type="checkbox"
+                  checked={draft.includes(role)}
+                  onChange={() => {
+                    setDone(false);
+                    setDraft((current) => toggleRole(current, role));
+                  }}
+                />
+                {roleLabels[role]}
+              </label>
+            ))}
+          </fieldset>
+        )}
+        {error ? <Alert tone="error">{error}</Alert> : null}
+        {done ? <Alert tone="success">Roles guardados.</Alert> : null}
+      </td>
+      <td>
+        {member.isOwner ? null : (
+          <Button
+            disabled={setRoles.isPending || sameRoles(draft, saved)}
+            aria-label={`Guardar roles de ${member.email}`}
+            onClick={() => void save()}
+          >
+            Guardar
+          </Button>
+        )}
+      </td>
+    </tr>
+  );
+}

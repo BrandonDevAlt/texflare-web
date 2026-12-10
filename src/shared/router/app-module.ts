@@ -7,6 +7,8 @@ export interface NavItem {
   order: number;
   /** Roles that see the item. Empty/undefined: any signed-in user. */
   roles?: readonly TenantRole[];
+  /** Only platform superadmins see it (they operate the platform, not a business). */
+  superadminOnly?: boolean;
 }
 
 /**
