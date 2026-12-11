@@ -5,7 +5,17 @@ import {
   Outlet,
 } from '@tanstack/react-router';
 import { authModule } from './modules/auth';
+import { catalogModule } from './modules/catalog';
+import { customersModule } from './modules/customers';
 import { dashboardModule } from './modules/dashboard';
+import { deliveriesModule } from './modules/deliveries';
+import { financeModule } from './modules/finance';
+import { inventoryModule } from './modules/inventory';
+import { materialsModule } from './modules/materials';
+import { ordersModule } from './modules/orders';
+import { productionModule } from './modules/production';
+import { reportsModule } from './modules/reports';
+import { suppliersModule } from './modules/suppliers';
 import { tenantsModule } from './modules/tenants';
 import { ProtectedLayout } from './shared/layout/protected-layout';
 import type { AppModule } from './shared/router/app-module';
@@ -14,6 +24,16 @@ import type { AppModule } from './shared/router/app-module';
 const modules: readonly AppModule[] = [
   authModule,
   dashboardModule,
+  materialsModule,
+  productionModule,
+  catalogModule,
+  inventoryModule,
+  customersModule,
+  ordersModule,
+  deliveriesModule,
+  financeModule,
+  reportsModule,
+  suppliersModule,
   tenantsModule,
 ];
 
