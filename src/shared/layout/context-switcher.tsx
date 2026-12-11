@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { Building2 } from 'lucide-react';
 import { branchesQueryOptions } from '../api/branches';
 import { useSession } from '../auth/session-context';
 import { useSwitchContext } from '../auth/use-switch-context';
@@ -22,11 +23,16 @@ export function ContextSwitcher() {
   );
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex flex-wrap items-center gap-3">
       {user.memberships.length > 1 ? (
-        <label className="flex items-center gap-1">
-          <span>Negocio</span>
+        <label className="flex items-center gap-2">
+          <Building2
+            aria-hidden="true"
+            className="size-4 text-muted-foreground"
+          />
+          <span className="sr-only">Negocio</span>
           <select
+            className="h-11 rounded-[10px] border border-input bg-card px-2 text-sm font-medium"
             value={activeTenantId}
             disabled={switchContext.isPending}
             onChange={(event) =>
@@ -41,15 +47,20 @@ export function ContextSwitcher() {
           </select>
         </label>
       ) : (
-        <span>
+        <span className="flex items-center gap-2 text-sm font-semibold">
+          <Building2
+            aria-hidden="true"
+            className="size-4 text-muted-foreground"
+          />
           {user.memberships.find((item) => item.tenantId === activeTenantId)
             ?.tenantName ?? ''}
         </span>
       )}
       {activeBranches.length > 0 ? (
-        <label className="flex items-center gap-1">
-          <span>Sede</span>
+        <label className="flex items-center gap-2">
+          <span className="text-xs text-muted-foreground">Sede</span>
           <select
+            className="h-11 rounded-[10px] border border-input bg-card px-2 text-sm font-medium"
             value={user.activeBranchId ?? ''}
             disabled={switchContext.isPending}
             onChange={(event) =>

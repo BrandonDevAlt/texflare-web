@@ -64,7 +64,7 @@ export function CreateBranchForm({ onDone }: { onDone: () => void }) {
         <Button type="submit" disabled={create.isPending}>
           Crear sede
         </Button>
-        <Button type="button" variant="secondary" onClick={onDone}>
+        <Button type="button" variant="outline" onClick={onDone}>
           Cancelar
         </Button>
       </div>

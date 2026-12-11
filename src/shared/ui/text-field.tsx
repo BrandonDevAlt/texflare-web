@@ -1,12 +1,14 @@
-import { useId, type InputHTMLAttributes } from 'react';
+import { useId, type ComponentProps } from 'react';
 import { cn } from '../lib/cn';
+import { Input } from './input';
+import { Label } from './label';
 
-interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
+interface TextFieldProps extends ComponentProps<'input'> {
   label: string;
   error?: string | undefined;
 }
 
-/** Labelled input with an accessible error message. */
+/** Labelled shadcn `Input` with an accessible error message. 44 px tall. */
 export function TextField({
   label,
   error,
@@ -16,19 +18,19 @@ export function TextField({
   const id = useId();
   const errorId = `${id}-error`;
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium">
+    <div className="flex flex-col gap-1.5">
+      <Label htmlFor={id} className="text-sm font-medium">
         {label}
-      </label>
-      <input
+      </Label>
+      <Input
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
-        className={cn('rounded border border-neutral-300 px-3 py-2', className)}
+        className={cn('h-11 rounded-[10px] bg-card px-3', className)}
         {...props}
       />
       {error ? (
-        <p id={errorId} role="alert" className="text-sm text-red-700">
+        <p id={errorId} role="alert" className="text-sm text-danger-soft-fg">
           {error}
         </p>
       ) : null}

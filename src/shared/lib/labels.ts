@@ -30,3 +30,50 @@ export const deliveryStatusLabels = {
   failed: 'Fallida',
   cancelled: 'Cancelada',
 } as const;
+
+export const paymentStatusLabels = {
+  unpaid: 'Sin pago',
+  partial: 'Pago parcial',
+  paid: 'Pagado',
+} as const;
+
+export const paymentMethodLabels = {
+  cash: 'Efectivo',
+  card: 'Tarjeta',
+  transfer: 'Transferencia',
+  other: 'Otro',
+} as const;
+
+export const movementReasonLabels = {
+  purchase: 'Compra',
+  consumption: 'Consumo',
+  production: 'Producción',
+  sale: 'Venta',
+  return: 'Devolución',
+  adjustment: 'Ajuste',
+} as const;
+
+export const directionLabels = { in: 'Entrada', out: 'Salida' } as const;
+
+export const materialUnitLabels = {
+  unit: 'unidad',
+  meter: 'metro',
+  kilogram: 'kilogramo',
+  gram: 'gramo',
+  liter: 'litro',
+} as const;
+
+export const expenseCategoryLabels = {
+  salaries: 'Sueldos',
+  rent: 'Alquiler',
+  services: 'Servicios',
+  transport: 'Transporte',
+  marketing: 'Marketing',
+  other: 'Otros',
+} as const;
+
+export const stockLevelLabels = {
+  ok: 'Normal',
+  low: 'Bajo mínimo',
+  out: 'Agotado',
+} as const;

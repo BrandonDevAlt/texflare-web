@@ -6,6 +6,8 @@ import type { Branch } from '@/shared/api/response-schemas';
 import { applyServerErrors } from '@/shared/forms/apply-server-errors';
 import { Alert } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
+import { Badge } from '@/shared/ui/badge';
+import { TableCell, TableRow } from '@/shared/ui/table';
 import { TextField } from '@/shared/ui/text-field';
 import { useDeactivateBranch, useUpdateBranch } from '../api/mutations';
 import {
@@ -59,9 +61,13 @@ export function BranchRow({ branch, canManage }: BranchRowProps) {
 
   if (mode === 'edit') {
     return (
-      <tr>
-        <td colSpan={5}>
-          <form onSubmit={save} noValidate className="flex flex-col gap-3 py-2">
+      <TableRow>
+        <TableCell colSpan={5}>
+          <form
+            onSubmit={save}
+            noValidate
+            className="flex max-w-md flex-col gap-3 py-2"
+          >
             <TextField
               label={`Nombre de la sede ${branch.code}`}
               error={form.formState.errors.name?.message}
@@ -79,7 +85,7 @@ export function BranchRow({ branch, canManage }: BranchRowProps) {
               </Button>
               <Button
                 type="button"
-                variant="secondary"
+                variant="outline"
                 onClick={() => {
                   form.reset();
                   setError(undefined);
@@ -90,45 +96,49 @@ export function BranchRow({ branch, canManage }: BranchRowProps) {
               </Button>
             </div>
           </form>
-        </td>
-      </tr>
+        </TableCell>
+      </TableRow>
     );
   }
 
   return (
     <>
-      <tr>
-        <td>{branch.name}</td>
-        <td>{branch.code}</td>
-        <td>{branch.address ?? '—'}</td>
-        <td>{branch.isActive ? 'Activa' : 'Inactiva'}</td>
-        <td>
+      <TableRow>
+        <TableCell className="font-semibold">{branch.name}</TableCell>
+        <TableCell>{branch.code}</TableCell>
+        <TableCell>{branch.address ?? '—'}</TableCell>
+        <TableCell>
+          <Badge tone={branch.isActive ? 'success' : 'neutral'} dot>
+            {branch.isActive ? 'Activa' : 'Inactiva'}
+          </Badge>
+        </TableCell>
+        <TableCell>
           {canManage && branch.isActive ? (
             mode === 'confirm' ? (
               <span className="flex items-center gap-2">
                 <span>¿Desactivar {branch.name}?</span>
                 <Button
-                  variant="secondary"
+                  variant="outline"
                   disabled={deactivate.isPending}
                   onClick={() => void confirmDeactivate()}
                 >
                   Sí, desactivar
                 </Button>
-                <Button variant="secondary" onClick={() => setMode('view')}>
+                <Button variant="outline" onClick={() => setMode('view')}>
                   No
                 </Button>
               </span>
             ) : (
               <span className="flex gap-2">
                 <Button
-                  variant="secondary"
+                  variant="outline"
                   aria-label={`Editar ${branch.name}`}
                   onClick={() => setMode('edit')}
                 >
                   Editar
                 </Button>
                 <Button
-                  variant="secondary"
+                  variant="outline"
                   aria-label={`Desactivar ${branch.name}`}
                   onClick={() => setMode('confirm')}
                 >
@@ -137,14 +147,14 @@ export function BranchRow({ branch, canManage }: BranchRowProps) {
               </span>
             )
           ) : null}
-        </td>
-      </tr>
+        </TableCell>
+      </TableRow>
       {error ? (
-        <tr>
-          <td colSpan={5}>
+        <TableRow>
+          <TableCell colSpan={5}>
             <Alert tone="error">{error}</Alert>
-          </td>
-        </tr>
+          </TableCell>
+        </TableRow>
       ) : null}
     </>
   );

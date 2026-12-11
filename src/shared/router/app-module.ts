@@ -1,10 +1,12 @@
 import type { AnyRoute } from '@tanstack/react-router';
+import type { LucideIcon } from 'lucide-react';
 import type { TenantRole } from '../auth/session.schema';
 
 export interface NavItem {
   to: string;
   label: string;
   order: number;
+  icon?: LucideIcon;
   /** Roles that see the item. Empty/undefined: any signed-in user. */
   roles?: readonly TenantRole[];
   /** Only platform superadmins see it (they operate the platform, not a business). */

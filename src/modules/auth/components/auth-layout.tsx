@@ -24,10 +24,24 @@ export function AuthLayout({
   }
 
   return (
-    <main className="mx-auto flex max-w-sm flex-col gap-4 p-6">
-      <p className="text-sm">{env.VITE_APP_NAME}</p>
-      <h1 className="text-xl font-semibold">{title}</h1>
-      {children}
+    <main className="grid min-h-screen place-items-center bg-background p-4">
+      <div className="flex w-full max-w-sm flex-col gap-6">
+        <p className="flex items-center gap-3 font-display text-xl font-extrabold">
+          <span
+            aria-hidden="true"
+            className="grid size-9 place-items-center rounded-lg bg-sidebar text-lg text-sidebar-accent-foreground"
+          >
+            T
+          </span>
+          {env.VITE_APP_NAME}
+        </p>
+        <div className="flex flex-col gap-5 rounded-xl border bg-card p-6 [&_a]:text-sm [&_a]:font-medium [&_a]:text-primary [&_a]:underline-offset-4 hover:[&_a]:underline">
+          <h1 className="font-display text-2xl font-extrabold tracking-tight">
+            {title}
+          </h1>
+          {children}
+        </div>
+      </div>
     </main>
   );
 }

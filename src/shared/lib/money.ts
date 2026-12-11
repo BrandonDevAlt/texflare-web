@@ -1,6 +1,6 @@
 /** The API sends money as integer cents in USD. Never use floats for money. */
 
-const usd = new Intl.NumberFormat('es-EC', {
+const usd = new Intl.NumberFormat('en-US', {
   style: 'currency',
   currency: 'USD',
 });

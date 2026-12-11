@@ -1,4 +1,5 @@
-import { Navigate, useLocation } from '@tanstack/react-router';
+import { useLocation, useNavigate } from '@tanstack/react-router';
+import { useEffect, useRef } from 'react';
 import { useSession } from '../auth/session-context';
 import type { NavItem } from '../router/app-module';
 import { Button } from '../ui/button';
@@ -12,10 +13,23 @@ export function ProtectedLayout({
 }) {
   const session = useSession();
   const location = useLocation();
+  const navigate = useNavigate();
+  const redirected = useRef(false);
+  const anonymous = session.status === 'anonymous';
 
-  if (session.status === 'loading') {
-    return <p role="status">Cargando…</p>;
-  }
+  // Redirect exactly once: <Navigate> re-fired on every render while the
+  // router was still resolving the new location, freezing the tab.
+  useEffect(() => {
+    if (anonymous && !redirected.current) {
+      redirected.current = true;
+      void navigate({
+        to: '/sign-in',
+        search: { redirect: location.href } as never,
+        replace: true,
+      });
+    }
+  }, [anonymous, location.href, navigate]);
+
   if (session.status === 'error') {
     return (
       <div role="alert" className="p-6">
@@ -24,8 +38,12 @@ export function ProtectedLayout({
       </div>
     );
   }
-  if (session.status === 'anonymous') {
-    return <Navigate to="/sign-in" search={{ redirect: location.href }} />;
+  if (session.status !== 'authenticated') {
+    return (
+      <p role="status" className="p-6 text-sm text-muted-foreground">
+        Cargando…
+      </p>
+    );
   }
   return <AppShell navItems={navItems} />;
 }

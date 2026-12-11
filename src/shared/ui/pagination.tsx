@@ -11,7 +11,7 @@ export function Pagination({ meta, onPageChange }: PaginationProps) {
   return (
     <nav aria-label="Paginación" className="flex items-center gap-3 text-sm">
       <Button
-        variant="secondary"
+        variant="outline"
         disabled={meta.page <= 1}
         onClick={() => onPageChange(meta.page - 1)}
       >
@@ -21,7 +21,7 @@ export function Pagination({ meta, onPageChange }: PaginationProps) {
         Página {meta.page} de {totalPages} · {meta.total} en total
       </span>
       <Button
-        variant="secondary"
+        variant="outline"
         disabled={meta.page >= totalPages}
         onClick={() => onPageChange(meta.page + 1)}
       >

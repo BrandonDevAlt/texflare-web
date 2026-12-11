@@ -7,6 +7,7 @@ export const queryKeys = {
   session: ['session'] as const,
   branches: ['branches'] as const,
   members: ['members'] as const,
+  suppliers: ['suppliers'] as const,
   inventory: ['inventory'] as const,
   materials: ['materials'] as const,
   catalog: ['catalog'] as const,

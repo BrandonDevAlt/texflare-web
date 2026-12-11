@@ -4,7 +4,7 @@ describe('parseEnv', () => {
   it('applies defaults', () => {
     expect(parseEnv({})).toEqual({
       VITE_API_BASE_URL: '/api/v1',
-      VITE_APP_NAME: 'Tienda',
+      VITE_APP_NAME: 'Texflare',
     });
   });
 

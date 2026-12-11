@@ -3,6 +3,8 @@ import { describeError } from '@/shared/api/error-message';
 import { roleLabels } from '@/shared/lib/labels';
 import { Alert } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
+import { Badge } from '@/shared/ui/badge';
+import { TableCell, TableRow } from '@/shared/ui/table';
 import { useSetMemberRoles } from '../api/mutations';
 import type { Member } from '../api/schemas';
 import {
@@ -32,19 +34,27 @@ export function MemberRow({ member }: { member: Member }) {
   }
 
   return (
-    <tr>
-      <td>{member.email}</td>
-      <td>{member.isActive ? 'Activo' : 'Inactivo'}</td>
-      <td>
+    <TableRow>
+      <TableCell className="font-semibold">{member.email}</TableCell>
+      <TableCell>
+        <Badge tone={member.isActive ? 'success' : 'neutral'} dot>
+          {member.isActive ? 'Activo' : 'Inactivo'}
+        </Badge>
+      </TableCell>
+      <TableCell>
         {member.isOwner ? (
           <span>{roleLabels.owner}</span>
         ) : (
           <fieldset className="flex flex-wrap gap-3">
             <legend className="sr-only">Roles de {member.email}</legend>
             {assignableRoles.map((role) => (
-              <label key={role} className="flex items-center gap-1">
+              <label
+                key={role}
+                className="flex min-h-11 items-center gap-2 text-sm"
+              >
                 <input
                   type="checkbox"
+                  className="size-4 accent-primary"
                   checked={draft.includes(role)}
                   onChange={() => {
                     setDone(false);
@@ -58,8 +68,8 @@ export function MemberRow({ member }: { member: Member }) {
         )}
         {error ? <Alert tone="error">{error}</Alert> : null}
         {done ? <Alert tone="success">Roles guardados.</Alert> : null}
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         {member.isOwner ? null : (
           <Button
             disabled={setRoles.isPending || sameRoles(draft, saved)}
@@ -69,7 +79,7 @@ export function MemberRow({ member }: { member: Member }) {
             Guardar
           </Button>
         )}
-      </td>
-    </tr>
+      </TableCell>
+    </TableRow>
   );
 }
