@@ -198,6 +198,81 @@ describe('MembersPage', () => {
     const put = calls.find((call) => call.method === 'PUT');
     expect(put?.body).toEqual({ roles: ['sales', 'delivery'] });
   });
+
+  it('offers reset and remove for members but never for the owner', async () => {
+    mockApi({
+      'GET /api/v1/members': () => ({
+        body: {
+          data: [
+            ...members,
+            { ...members[1], membershipId: 'm3', email: 'admin@norte.demo' },
+          ],
+          meta,
+        },
+      }),
+    });
+    renderMembers();
+    await screen.findByText('owner@norte.demo');
+
+    expect(
+      screen.queryByRole('button', { name: /owner@norte.demo/ }),
+    ).toBeNull();
+    expect(
+      screen.getByRole('button', {
+        name: 'Quitar a ventas@norte.demo del negocio',
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it('issues a new temporary password after confirming', async () => {
+    const calls = mockApi({
+      'GET /api/v1/members': () => ({ body: { data: members, meta } }),
+      'POST /api/v1/members/m2/reset-password': () => ({
+        status: 201,
+        body: { temporaryPassword: 'nueva-temporal-123' },
+      }),
+    });
+    const user = userEvent.setup();
+    renderMembers();
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Restablecer contraseña de ventas@norte.demo',
+      }),
+    );
+    expect(calls.some((call) => call.method === 'POST')).toBe(false);
+    await user.click(
+      screen.getByRole('button', { name: 'Generar contraseña' }),
+    );
+
+    expect(
+      await screen.findByLabelText('Contraseña temporal'),
+    ).toHaveTextContent('nueva-temporal-123');
+  });
+
+  it('removes a member after confirming', async () => {
+    const calls = mockApi({
+      'GET /api/v1/members': () => ({ body: { data: members, meta } }),
+      'DELETE /api/v1/members/m2': () => ({ status: 204 }),
+    });
+    const user = userEvent.setup();
+    renderMembers();
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Quitar a ventas@norte.demo del negocio',
+      }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Quitar' }));
+
+    await vi.waitFor(() =>
+      expect(
+        calls.some(
+          (call) => call.method === 'DELETE' && call.path.endsWith('/m2'),
+        ),
+      ).toBe(true),
+    );
+  });
 });
 
 describe('AdminTenantsPage', () => {

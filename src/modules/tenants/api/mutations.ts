@@ -5,6 +5,8 @@ import {
   branchesControllerDeactivate,
   branchesControllerUpdate,
   membersControllerAdd,
+  membersControllerRemove,
+  membersControllerResetPassword,
   membersControllerSetRoles,
 } from '@/shared/api/generated/endpoints';
 import type {
@@ -16,7 +18,7 @@ import type {
 } from '@/shared/api/generated/models';
 import { queryKeys } from '@/shared/api/query-keys';
 import { parseResponse } from '@/shared/api/response-schemas';
-import { addedMemberSchema } from './schemas';
+import { addedMemberSchema, temporaryPasswordSchema } from './schemas';
 
 export function useCreateBranch() {
   const queryClient = useQueryClient();
@@ -53,6 +55,25 @@ export function useAddMember() {
       parseResponse(addedMemberSchema, await membersControllerAdd(input)),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: queryKeys.members }),
+  });
+}
+
+export function useRemoveMember() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => membersControllerRemove(id),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: queryKeys.members }),
+  });
+}
+
+export function useResetMemberPassword() {
+  return useMutation({
+    mutationFn: async (id: string) =>
+      parseResponse(
+        temporaryPasswordSchema,
+        await membersControllerResetPassword(id),
+      ),
   });
 }
 

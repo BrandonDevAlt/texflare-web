@@ -21,3 +21,7 @@ export const addedMemberSchema = z.object({
   email: z.string(),
   temporaryPassword: z.string().optional(),
 });
+
+export const temporaryPasswordSchema = z.object({
+  temporaryPassword: z.string(),
+});
