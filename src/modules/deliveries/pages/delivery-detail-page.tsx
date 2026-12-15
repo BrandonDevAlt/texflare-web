@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from '@tanstack/react-router';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, MapPin } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { describeError } from '@/shared/api/error-message';
@@ -12,6 +12,7 @@ import { formatDateTime } from '@/shared/lib/dates';
 import { deliveryStatusLabels } from '@/shared/lib/labels';
 import { PageHeader } from '@/shared/layout/page-header';
 import { Alert } from '@/shared/ui/alert';
+import { googleMapsUrl, openStreetMapUrl } from '@/shared/lib/maps';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 import { ListState } from '@/shared/ui/list-state';
@@ -316,7 +317,36 @@ export function DeliveryDetailPage() {
                   </div>
                   <div>
                     <dt className="text-muted-foreground">Dirección</dt>
-                    <dd>{data.address ?? '—'}</dd>
+                    <dd>
+                      {data.address ?? '—'}
+                      {data.address ? (
+                        <span className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                          <a
+                            href={googleMapsUrl(data.address)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-primary hover:underline"
+                          >
+                            <MapPin aria-hidden="true" className="size-3.5" />
+                            Abrir en Google Maps
+                            <span className="sr-only">
+                              (se abre en otra pestaña)
+                            </span>
+                          </a>
+                          <a
+                            href={openStreetMapUrl(data.address)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-primary hover:underline"
+                          >
+                            OpenStreetMap
+                            <span className="sr-only">
+                              (se abre en otra pestaña)
+                            </span>
+                          </a>
+                        </span>
+                      ) : null}
+                    </dd>
                   </div>
                   <div>
                     <dt className="text-muted-foreground">Programada</dt>
