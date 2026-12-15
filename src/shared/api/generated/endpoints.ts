@@ -31,7 +31,9 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AddMember,
   BranchesControllerListParams,
+  ChangePassword,
   CompleteProduction,
   ConfirmReception,
   CreateBranch,
@@ -52,8 +54,6 @@ import type {
   ExpensesControllerListParams,
   FailDelivery,
   ForgotPassword,
-  HealthControllerCheck200,
-  HealthControllerCheck503,
   InventoryControllerAlertsParams,
   InventoryControllerMovementsParams,
   InventoryControllerReverseBody,
@@ -90,6 +90,7 @@ import type {
   UpdateProductionOrder,
   UpdateSupplier,
   UpdateVariant,
+  UserMetadataControllerSetBody,
   VariantsControllerListParams,
   VerifyEmail
 } from './models';
@@ -136,26 +137,19 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export type healthControllerCheckResponse200 = {
-  data: HealthControllerCheck200
+export type healthControllerLiveResponse200 = {
+  data: void
   status: 200
 }
 
-export type healthControllerCheckResponse503 = {
-  data: HealthControllerCheck503
-  status: 503
-}
-
-export type healthControllerCheckResponseSuccess = (healthControllerCheckResponse200) & {
+export type healthControllerLiveResponseSuccess = (healthControllerLiveResponse200) & {
   headers: Headers;
 };
-export type healthControllerCheckResponseError = (healthControllerCheckResponse503) & {
-  headers: Headers;
-};
+;
 
-export type healthControllerCheckResponse = (healthControllerCheckResponseSuccess | healthControllerCheckResponseError)
+export type healthControllerLiveResponse = (healthControllerLiveResponseSuccess)
 
-export const getHealthControllerCheckUrl = () => {
+export const getHealthControllerLiveUrl = () => {
 
 
 
@@ -164,7 +158,7 @@ export const getHealthControllerCheckUrl = () => {
 }
 
 /**
- * Comprueba que la API y la base de datos responden. Útil para monitoreo.
+ * **Liveness:** confirma que el proceso responde. No consulta la base de datos, así que un reinicio no lo arregla.
  *
  * **Necesarios:**
  * - Nada
@@ -173,11 +167,11 @@ export const getHealthControllerCheckUrl = () => {
  * ```http
  * GET /api/v1/health
  * ```
- * @summary Comprueba la salud de la API y sus dependencias
+ * @summary Liveness: el proceso responde
  */
-export const healthControllerCheck = async ( options?: Parameters<typeof httpClient>[1]): Promise<healthControllerCheckResponse> => {
+export const healthControllerLive = async ( options?: Parameters<typeof httpClient>[1]): Promise<healthControllerLiveResponse> => {
 
-  return httpClient<healthControllerCheckResponse>(getHealthControllerCheckUrl(),
+  return httpClient<healthControllerLiveResponse>(getHealthControllerLiveUrl(),
   {
     ...options,
     method: 'GET'
@@ -190,37 +184,37 @@ export const healthControllerCheck = async ( options?: Parameters<typeof httpCli
 
 
 
-export const getHealthControllerCheckQueryKey = () => {
+export const getHealthControllerLiveQueryKey = () => {
     return [
     `/api/v1/health`
     ] as const;
     }
 
 
-export const getHealthControllerCheckQueryOptions = <TData = Awaited<ReturnType<typeof healthControllerCheck>>, TError = HealthControllerCheck503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthControllerCheck>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
+export const getHealthControllerLiveQueryOptions = <TData = Awaited<ReturnType<typeof healthControllerLive>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthControllerLive>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getHealthControllerCheckQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getHealthControllerLiveQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof healthControllerCheck>>> = ({ signal }) => healthControllerCheck({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof healthControllerLive>>> = ({ signal }) => healthControllerLive({ signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof healthControllerCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof healthControllerLive>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type HealthControllerCheckQueryResult = NonNullable<Awaited<ReturnType<typeof healthControllerCheck>>>
-export type HealthControllerCheckQueryError = HealthControllerCheck503
+export type HealthControllerLiveQueryResult = NonNullable<Awaited<ReturnType<typeof healthControllerLive>>>
+export type HealthControllerLiveQueryError = unknown
 
 
 /**
- * Comprueba que la API y la base de datos responden. Útil para monitoreo.
+ * **Liveness:** confirma que el proceso responde. No consulta la base de datos, así que un reinicio no lo arregla.
  *
  * **Necesarios:**
  * - Nada
@@ -229,20 +223,20 @@ export type HealthControllerCheckQueryError = HealthControllerCheck503
  * ```http
  * GET /api/v1/health
  * ```
- * @summary Comprueba la salud de la API y sus dependencias
+ * @summary Liveness: el proceso responde
  */
-export function useHealthControllerCheck<TData = Awaited<ReturnType<typeof healthControllerCheck>>, TError = HealthControllerCheck503>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthControllerCheck>>, TError, TData>> & Pick<
+export function useHealthControllerLive<TData = Awaited<ReturnType<typeof healthControllerLive>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthControllerLive>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof healthControllerCheck>>,
+          Awaited<ReturnType<typeof healthControllerLive>>,
           TError,
-          Awaited<ReturnType<typeof healthControllerCheck>>
+          Awaited<ReturnType<typeof healthControllerLive>>
         > , 'initialData'
       >, request?: SecondParameter<typeof httpClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Comprueba que la API y la base de datos responden. Útil para monitoreo.
+ * **Liveness:** confirma que el proceso responde. No consulta la base de datos, así que un reinicio no lo arregla.
  *
  * **Necesarios:**
  * - Nada
@@ -251,20 +245,20 @@ export function useHealthControllerCheck<TData = Awaited<ReturnType<typeof healt
  * ```http
  * GET /api/v1/health
  * ```
- * @summary Comprueba la salud de la API y sus dependencias
+ * @summary Liveness: el proceso responde
  */
-export function useHealthControllerCheck<TData = Awaited<ReturnType<typeof healthControllerCheck>>, TError = HealthControllerCheck503>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthControllerCheck>>, TError, TData>> & Pick<
+export function useHealthControllerLive<TData = Awaited<ReturnType<typeof healthControllerLive>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthControllerLive>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof healthControllerCheck>>,
+          Awaited<ReturnType<typeof healthControllerLive>>,
           TError,
-          Awaited<ReturnType<typeof healthControllerCheck>>
+          Awaited<ReturnType<typeof healthControllerLive>>
         > , 'initialData'
       >, request?: SecondParameter<typeof httpClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Comprueba que la API y la base de datos responden. Útil para monitoreo.
+ * **Liveness:** confirma que el proceso responde. No consulta la base de datos, así que un reinicio no lo arregla.
  *
  * **Necesarios:**
  * - Nada
@@ -273,14 +267,14 @@ export function useHealthControllerCheck<TData = Awaited<ReturnType<typeof healt
  * ```http
  * GET /api/v1/health
  * ```
- * @summary Comprueba la salud de la API y sus dependencias
+ * @summary Liveness: el proceso responde
  */
-export function useHealthControllerCheck<TData = Awaited<ReturnType<typeof healthControllerCheck>>, TError = HealthControllerCheck503>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthControllerCheck>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
+export function useHealthControllerLive<TData = Awaited<ReturnType<typeof healthControllerLive>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthControllerLive>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Comprueba que la API y la base de datos responden. Útil para monitoreo.
+ * **Liveness:** confirma que el proceso responde. No consulta la base de datos, así que un reinicio no lo arregla.
  *
  * **Necesarios:**
  * - Nada
@@ -289,14 +283,180 @@ export function useHealthControllerCheck<TData = Awaited<ReturnType<typeof healt
  * ```http
  * GET /api/v1/health
  * ```
- * @summary Comprueba la salud de la API y sus dependencias
+ * @summary Liveness: el proceso responde
  */
-export function useHealthControllerCheck<TData = Awaited<ReturnType<typeof healthControllerCheck>>, TError = HealthControllerCheck503>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthControllerCheck>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
+export function useHealthControllerLive<TData = Awaited<ReturnType<typeof healthControllerLive>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthControllerLive>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getHealthControllerCheckQueryOptions(options)
+  const queryOptions = getHealthControllerLiveQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type healthControllerReadyResponse200 = {
+  data: void
+  status: 200
+}
+
+export type healthControllerReadyResponseSuccess = (healthControllerReadyResponse200) & {
+  headers: Headers;
+};
+;
+
+export type healthControllerReadyResponse = (healthControllerReadyResponseSuccess)
+
+export const getHealthControllerReadyUrl = () => {
+
+
+
+
+  return `/api/v1/health/ready`
+}
+
+/**
+ * **Readiness:** confirma que la API puede atender tráfico (la base de datos responde). Devuelve `503` si una dependencia falla; solo informa arriba/abajo, sin detalles internos.
+ *
+ * **Necesarios:**
+ * - Nada
+ *
+ * **Ejemplo:**
+ * ```http
+ * GET /api/v1/health/ready
+ * ```
+ * @summary Readiness: la API y la base de datos responden
+ */
+export const healthControllerReady = async ( options?: Parameters<typeof httpClient>[1]): Promise<healthControllerReadyResponse> => {
+
+  return httpClient<healthControllerReadyResponse>(getHealthControllerReadyUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getHealthControllerReadyQueryKey = () => {
+    return [
+    `/api/v1/health/ready`
+    ] as const;
+    }
+
+
+export const getHealthControllerReadyQueryOptions = <TData = Awaited<ReturnType<typeof healthControllerReady>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthControllerReady>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getHealthControllerReadyQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof healthControllerReady>>> = ({ signal }) => healthControllerReady({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof healthControllerReady>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type HealthControllerReadyQueryResult = NonNullable<Awaited<ReturnType<typeof healthControllerReady>>>
+export type HealthControllerReadyQueryError = unknown
+
+
+/**
+ * **Readiness:** confirma que la API puede atender tráfico (la base de datos responde). Devuelve `503` si una dependencia falla; solo informa arriba/abajo, sin detalles internos.
+ *
+ * **Necesarios:**
+ * - Nada
+ *
+ * **Ejemplo:**
+ * ```http
+ * GET /api/v1/health/ready
+ * ```
+ * @summary Readiness: la API y la base de datos responden
+ */
+export function useHealthControllerReady<TData = Awaited<ReturnType<typeof healthControllerReady>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthControllerReady>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof healthControllerReady>>,
+          TError,
+          Awaited<ReturnType<typeof healthControllerReady>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof httpClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * **Readiness:** confirma que la API puede atender tráfico (la base de datos responde). Devuelve `503` si una dependencia falla; solo informa arriba/abajo, sin detalles internos.
+ *
+ * **Necesarios:**
+ * - Nada
+ *
+ * **Ejemplo:**
+ * ```http
+ * GET /api/v1/health/ready
+ * ```
+ * @summary Readiness: la API y la base de datos responden
+ */
+export function useHealthControllerReady<TData = Awaited<ReturnType<typeof healthControllerReady>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthControllerReady>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof healthControllerReady>>,
+          TError,
+          Awaited<ReturnType<typeof healthControllerReady>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof httpClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * **Readiness:** confirma que la API puede atender tráfico (la base de datos responde). Devuelve `503` si una dependencia falla; solo informa arriba/abajo, sin detalles internos.
+ *
+ * **Necesarios:**
+ * - Nada
+ *
+ * **Ejemplo:**
+ * ```http
+ * GET /api/v1/health/ready
+ * ```
+ * @summary Readiness: la API y la base de datos responden
+ */
+export function useHealthControllerReady<TData = Awaited<ReturnType<typeof healthControllerReady>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthControllerReady>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * **Readiness:** confirma que la API puede atender tráfico (la base de datos responde). Devuelve `503` si una dependencia falla; solo informa arriba/abajo, sin detalles internos.
+ *
+ * **Necesarios:**
+ * - Nada
+ *
+ * **Ejemplo:**
+ * ```http
+ * GET /api/v1/health/ready
+ * ```
+ * @summary Readiness: la API y la base de datos responden
+ */
+export function useHealthControllerReady<TData = Awaited<ReturnType<typeof healthControllerReady>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthControllerReady>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getHealthControllerReadyQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -1211,6 +1371,131 @@ export const useAuthControllerResetPassword = <TError = ErrorResponse,
         TContext
       > => {
       return useMutation(getAuthControllerResetPasswordMutationOptions(options), queryClient);
+    }
+
+export type authControllerChangePasswordResponse204 = {
+  data: void
+  status: 204
+}
+
+export type authControllerChangePasswordResponse400 = {
+  data: ErrorResponse
+  status: 400
+}
+
+export type authControllerChangePasswordResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type authControllerChangePasswordResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type authControllerChangePasswordResponseSuccess = (authControllerChangePasswordResponse204) & {
+  headers: Headers;
+};
+export type authControllerChangePasswordResponseError = (authControllerChangePasswordResponse400 | authControllerChangePasswordResponse401 | authControllerChangePasswordResponse403) & {
+  headers: Headers;
+};
+
+export type authControllerChangePasswordResponse = (authControllerChangePasswordResponseSuccess | authControllerChangePasswordResponseError)
+
+export const getAuthControllerChangePasswordUrl = () => {
+
+
+
+
+  return `/api/v1/auth/password/change`
+}
+
+/**
+ * Cambia tu contraseña indicando la actual. Úsalo al entrar por primera vez con la contraseña temporal que te dio el administrador.
+ *
+ * **Necesarios:**
+ * - Sesión iniciada con el correo verificado (`POST /auth/sign-in` o `POST /auth/token`)
+ * - La contraseña actual
+ *
+ * **Ejemplo:**
+ * ```http
+ * POST /api/v1/auth/password/change
+ * { "currentPassword": "la-clave-temporal", "newPassword": "una-clave-larga-123" }
+ * ```
+ * @summary Cambia tu contraseña indicando la actual (sesión abierta)
+ */
+export const authControllerChangePassword = async (changePassword: ChangePassword, options?: Parameters<typeof httpClient>[1]): Promise<authControllerChangePasswordResponse> => {
+
+  return httpClient<authControllerChangePasswordResponse>(getAuthControllerChangePasswordUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(changePassword)
+  }
+);}
+
+
+
+
+
+export const getAuthControllerChangePasswordMutationKey = () => ['authControllerChangePassword'] as const;
+
+export const getAuthControllerChangePasswordMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerChangePassword>>, TError,AuthControllerChangePasswordMutationVariables, TContext>, request?: SecondParameter<typeof httpClient>}
+): UseMutationOptions<Awaited<ReturnType<typeof authControllerChangePassword>>, TError,AuthControllerChangePasswordMutationVariables, TContext> => {
+
+const mutationKey = getAuthControllerChangePasswordMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authControllerChangePassword>>, AuthControllerChangePasswordMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  authControllerChangePassword(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AuthControllerChangePasswordMutationResult = NonNullable<Awaited<ReturnType<typeof authControllerChangePassword>>>
+    export type AuthControllerChangePasswordMutationBody = ChangePassword
+    export type AuthControllerChangePasswordMutationError = ErrorResponse
+    export type AuthControllerChangePasswordMutationVariables = {data: ChangePassword}
+
+    /**
+ * Cambia tu contraseña indicando la actual. Úsalo al entrar por primera vez con la contraseña temporal que te dio el administrador.
+ *
+ * **Necesarios:**
+ * - Sesión iniciada con el correo verificado (`POST /auth/sign-in` o `POST /auth/token`)
+ * - La contraseña actual
+ *
+ * **Ejemplo:**
+ * ```http
+ * POST /api/v1/auth/password/change
+ * { "currentPassword": "la-clave-temporal", "newPassword": "una-clave-larga-123" }
+ * ```
+ * @summary Cambia tu contraseña indicando la actual (sesión abierta)
+ */
+export const useAuthControllerChangePassword = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authControllerChangePassword>>, TError,AuthControllerChangePasswordMutationVariables, TContext>, request?: SecondParameter<typeof httpClient>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof authControllerChangePassword>>,
+        TError,
+        AuthControllerChangePasswordMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAuthControllerChangePasswordMutationOptions(options), queryClient);
     }
 
 export type authControllerResendVerificationResponse204 = {
@@ -2653,6 +2938,133 @@ export function useMembersControllerList<TData = Awaited<ReturnType<typeof membe
 
 
 
+export type membersControllerAddResponse201 = {
+  data: void
+  status: 201
+}
+
+export type membersControllerAddResponse400 = {
+  data: ErrorResponse
+  status: 400
+}
+
+export type membersControllerAddResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type membersControllerAddResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type membersControllerAddResponseSuccess = (membersControllerAddResponse201) & {
+  headers: Headers;
+};
+export type membersControllerAddResponseError = (membersControllerAddResponse400 | membersControllerAddResponse401 | membersControllerAddResponse403) & {
+  headers: Headers;
+};
+
+export type membersControllerAddResponse = (membersControllerAddResponseSuccess | membersControllerAddResponseError)
+
+export const getMembersControllerAddUrl = () => {
+
+
+
+
+  return `/api/v1/members`
+}
+
+/**
+ * Agrega una persona al negocio sin enviar correo. Si el correo no tiene cuenta, se crea con una contraseña temporal que **solo aparece en esta respuesta** (`temporaryPassword`): entrégala en persona. Si ya tiene cuenta, solo se le suma el negocio y conserva su contraseña.
+ *
+ * **Necesarios:**
+ * - Sesión iniciada con el correo verificado (`POST /auth/sign-in` o `POST /auth/token`)
+ * - Negocio activo (el de tu sesión)
+ * - Rol propietario o `admin`
+ *
+ * **Ejemplo:**
+ * ```http
+ * POST /api/v1/members
+ * { "email": "rosa@norte.demo", "roles": ["sales"] }
+ * ```
+ * @summary Agrega una persona al negocio sin correo (cuenta nueva: devuelve una contraseña temporal una sola vez)
+ */
+export const membersControllerAdd = async (addMember: AddMember, options?: Parameters<typeof httpClient>[1]): Promise<membersControllerAddResponse> => {
+
+  return httpClient<membersControllerAddResponse>(getMembersControllerAddUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(addMember)
+  }
+);}
+
+
+
+
+
+export const getMembersControllerAddMutationKey = () => ['membersControllerAdd'] as const;
+
+export const getMembersControllerAddMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof membersControllerAdd>>, TError,MembersControllerAddMutationVariables, TContext>, request?: SecondParameter<typeof httpClient>}
+): UseMutationOptions<Awaited<ReturnType<typeof membersControllerAdd>>, TError,MembersControllerAddMutationVariables, TContext> => {
+
+const mutationKey = getMembersControllerAddMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof membersControllerAdd>>, MembersControllerAddMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  membersControllerAdd(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MembersControllerAddMutationResult = NonNullable<Awaited<ReturnType<typeof membersControllerAdd>>>
+    export type MembersControllerAddMutationBody = AddMember
+    export type MembersControllerAddMutationError = ErrorResponse
+    export type MembersControllerAddMutationVariables = {data: AddMember}
+
+    /**
+ * Agrega una persona al negocio sin enviar correo. Si el correo no tiene cuenta, se crea con una contraseña temporal que **solo aparece en esta respuesta** (`temporaryPassword`): entrégala en persona. Si ya tiene cuenta, solo se le suma el negocio y conserva su contraseña.
+ *
+ * **Necesarios:**
+ * - Sesión iniciada con el correo verificado (`POST /auth/sign-in` o `POST /auth/token`)
+ * - Negocio activo (el de tu sesión)
+ * - Rol propietario o `admin`
+ *
+ * **Ejemplo:**
+ * ```http
+ * POST /api/v1/members
+ * { "email": "rosa@norte.demo", "roles": ["sales"] }
+ * ```
+ * @summary Agrega una persona al negocio sin correo (cuenta nueva: devuelve una contraseña temporal una sola vez)
+ */
+export const useMembersControllerAdd = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof membersControllerAdd>>, TError,MembersControllerAddMutationVariables, TContext>, request?: SecondParameter<typeof httpClient>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof membersControllerAdd>>,
+        TError,
+        MembersControllerAddMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMembersControllerAddMutationOptions(options), queryClient);
+    }
+
 export type membersControllerSetRolesResponse204 = {
   data: void
   status: 204
@@ -3697,6 +4109,307 @@ export const useSuppliersControllerRemove = <TError = ErrorResponse,
         TContext
       > => {
       return useMutation(getSuppliersControllerRemoveMutationOptions(options), queryClient);
+    }
+
+export type userMetadataControllerGetResponse200 = {
+  data: void
+  status: 200
+}
+
+export type userMetadataControllerGetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type userMetadataControllerGetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type userMetadataControllerGetResponseSuccess = (userMetadataControllerGetResponse200) & {
+  headers: Headers;
+};
+export type userMetadataControllerGetResponseError = (userMetadataControllerGetResponse401 | userMetadataControllerGetResponse403) & {
+  headers: Headers;
+};
+
+export type userMetadataControllerGetResponse = (userMetadataControllerGetResponseSuccess | userMetadataControllerGetResponseError)
+
+export const getUserMetadataControllerGetUrl = () => {
+
+
+
+
+  return `/api/v1/me/metadata`
+}
+
+/**
+ * Devuelve el estado de interfaz del usuario autenticado (por ejemplo, el avance de la guía de inicio). Es del usuario, no del negocio.
+ *
+ * **Necesarios:**
+ * - Sesión iniciada con el correo verificado (`POST /auth/sign-in` o `POST /auth/token`)
+ *
+ * **Ejemplo:**
+ * ```http
+ * GET /api/v1/me/metadata
+ * ```
+ * @summary Devuelve la metadata del usuario autenticado
+ */
+export const userMetadataControllerGet = async ( options?: Parameters<typeof httpClient>[1]): Promise<userMetadataControllerGetResponse> => {
+
+  return httpClient<userMetadataControllerGetResponse>(getUserMetadataControllerGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getUserMetadataControllerGetQueryKey = () => {
+    return [
+    `/api/v1/me/metadata`
+    ] as const;
+    }
+
+
+export const getUserMetadataControllerGetQueryOptions = <TData = Awaited<ReturnType<typeof userMetadataControllerGet>>, TError = ErrorResponse>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userMetadataControllerGet>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getUserMetadataControllerGetQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof userMetadataControllerGet>>> = ({ signal }) => userMetadataControllerGet({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof userMetadataControllerGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type UserMetadataControllerGetQueryResult = NonNullable<Awaited<ReturnType<typeof userMetadataControllerGet>>>
+export type UserMetadataControllerGetQueryError = ErrorResponse
+
+
+/**
+ * Devuelve el estado de interfaz del usuario autenticado (por ejemplo, el avance de la guía de inicio). Es del usuario, no del negocio.
+ *
+ * **Necesarios:**
+ * - Sesión iniciada con el correo verificado (`POST /auth/sign-in` o `POST /auth/token`)
+ *
+ * **Ejemplo:**
+ * ```http
+ * GET /api/v1/me/metadata
+ * ```
+ * @summary Devuelve la metadata del usuario autenticado
+ */
+export function useUserMetadataControllerGet<TData = Awaited<ReturnType<typeof userMetadataControllerGet>>, TError = ErrorResponse>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof userMetadataControllerGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof userMetadataControllerGet>>,
+          TError,
+          Awaited<ReturnType<typeof userMetadataControllerGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof httpClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Devuelve el estado de interfaz del usuario autenticado (por ejemplo, el avance de la guía de inicio). Es del usuario, no del negocio.
+ *
+ * **Necesarios:**
+ * - Sesión iniciada con el correo verificado (`POST /auth/sign-in` o `POST /auth/token`)
+ *
+ * **Ejemplo:**
+ * ```http
+ * GET /api/v1/me/metadata
+ * ```
+ * @summary Devuelve la metadata del usuario autenticado
+ */
+export function useUserMetadataControllerGet<TData = Awaited<ReturnType<typeof userMetadataControllerGet>>, TError = ErrorResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userMetadataControllerGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof userMetadataControllerGet>>,
+          TError,
+          Awaited<ReturnType<typeof userMetadataControllerGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof httpClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Devuelve el estado de interfaz del usuario autenticado (por ejemplo, el avance de la guía de inicio). Es del usuario, no del negocio.
+ *
+ * **Necesarios:**
+ * - Sesión iniciada con el correo verificado (`POST /auth/sign-in` o `POST /auth/token`)
+ *
+ * **Ejemplo:**
+ * ```http
+ * GET /api/v1/me/metadata
+ * ```
+ * @summary Devuelve la metadata del usuario autenticado
+ */
+export function useUserMetadataControllerGet<TData = Awaited<ReturnType<typeof userMetadataControllerGet>>, TError = ErrorResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userMetadataControllerGet>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Devuelve el estado de interfaz del usuario autenticado (por ejemplo, el avance de la guía de inicio). Es del usuario, no del negocio.
+ *
+ * **Necesarios:**
+ * - Sesión iniciada con el correo verificado (`POST /auth/sign-in` o `POST /auth/token`)
+ *
+ * **Ejemplo:**
+ * ```http
+ * GET /api/v1/me/metadata
+ * ```
+ * @summary Devuelve la metadata del usuario autenticado
+ */
+export function useUserMetadataControllerGet<TData = Awaited<ReturnType<typeof userMetadataControllerGet>>, TError = ErrorResponse>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userMetadataControllerGet>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getUserMetadataControllerGetQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type userMetadataControllerSetResponse200 = {
+  data: void
+  status: 200
+}
+
+export type userMetadataControllerSetResponse400 = {
+  data: ErrorResponse
+  status: 400
+}
+
+export type userMetadataControllerSetResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type userMetadataControllerSetResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type userMetadataControllerSetResponseSuccess = (userMetadataControllerSetResponse200) & {
+  headers: Headers;
+};
+export type userMetadataControllerSetResponseError = (userMetadataControllerSetResponse400 | userMetadataControllerSetResponse401 | userMetadataControllerSetResponse403) & {
+  headers: Headers;
+};
+
+export type userMetadataControllerSetResponse = (userMetadataControllerSetResponseSuccess | userMetadataControllerSetResponseError)
+
+export const getUserMetadataControllerSetUrl = () => {
+
+
+
+
+  return `/api/v1/me/metadata`
+}
+
+/**
+ * Guarda una clave de la metadata del usuario y reemplaza solo el valor de esa clave. Solo se aceptan las claves declaradas (`onboarding`); cualquier otra devuelve 400.
+ *
+ * **Necesarios:**
+ * - Sesión iniciada con el correo verificado (`POST /auth/sign-in` o `POST /auth/token`)
+ *
+ * **Ejemplo:**
+ * ```http
+ * PATCH /api/v1/me/metadata
+ * { "key": "onboarding", "value": { "<tenantId>": { "dismissed": true, "manualDone": ["recipes"] } } }
+ * ```
+ * @summary Guarda una clave de la metadata del usuario (reemplaza el valor de esa clave)
+ */
+export const userMetadataControllerSet = async (userMetadataControllerSetBody: UserMetadataControllerSetBody, options?: Parameters<typeof httpClient>[1]): Promise<userMetadataControllerSetResponse> => {
+
+  return httpClient<userMetadataControllerSetResponse>(getUserMetadataControllerSetUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(userMetadataControllerSetBody)
+  }
+);}
+
+
+
+
+
+export const getUserMetadataControllerSetMutationKey = () => ['userMetadataControllerSet'] as const;
+
+export const getUserMetadataControllerSetMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userMetadataControllerSet>>, TError,UserMetadataControllerSetMutationVariables, TContext>, request?: SecondParameter<typeof httpClient>}
+): UseMutationOptions<Awaited<ReturnType<typeof userMetadataControllerSet>>, TError,UserMetadataControllerSetMutationVariables, TContext> => {
+
+const mutationKey = getUserMetadataControllerSetMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userMetadataControllerSet>>, UserMetadataControllerSetMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  userMetadataControllerSet(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UserMetadataControllerSetMutationResult = NonNullable<Awaited<ReturnType<typeof userMetadataControllerSet>>>
+    export type UserMetadataControllerSetMutationBody = UserMetadataControllerSetBody
+    export type UserMetadataControllerSetMutationError = ErrorResponse
+    export type UserMetadataControllerSetMutationVariables = {data: UserMetadataControllerSetBody}
+
+    /**
+ * Guarda una clave de la metadata del usuario y reemplaza solo el valor de esa clave. Solo se aceptan las claves declaradas (`onboarding`); cualquier otra devuelve 400.
+ *
+ * **Necesarios:**
+ * - Sesión iniciada con el correo verificado (`POST /auth/sign-in` o `POST /auth/token`)
+ *
+ * **Ejemplo:**
+ * ```http
+ * PATCH /api/v1/me/metadata
+ * { "key": "onboarding", "value": { "<tenantId>": { "dismissed": true, "manualDone": ["recipes"] } } }
+ * ```
+ * @summary Guarda una clave de la metadata del usuario (reemplaza el valor de esa clave)
+ */
+export const useUserMetadataControllerSet = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userMetadataControllerSet>>, TError,UserMetadataControllerSetMutationVariables, TContext>, request?: SecondParameter<typeof httpClient>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof userMetadataControllerSet>>,
+        TError,
+        UserMetadataControllerSetMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUserMetadataControllerSetMutationOptions(options), queryClient);
     }
 
 export type materialsControllerListResponse200 = {

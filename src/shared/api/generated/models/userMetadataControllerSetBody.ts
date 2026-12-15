@@ -11,9 +11,15 @@
  * **Convenciones:** dinero en **centavos de USD** (`2500` = 25,00 USD); fechas ISO 8601 en UTC; listados paginados `{ data, meta }`; errores con un único formato y `requestId`. Un dato de otro negocio responde `404`.
  * OpenAPI spec version: 1.0
  */
-import type { TerminusHealthIndicatorResult } from './terminusHealthIndicatorResult';
 
-/**
- * @nullable
- */
-export type TerminusHealthCheckResultInfo = {[key: string]: TerminusHealthIndicatorResult & { [key: string]: unknown }} | null;
+export type UserMetadataControllerSetBody = {
+  key: 'onboarding';
+  value: {[key: string]: {
+  dismissed: boolean;
+  /**
+     * @maxItems 30
+     * @items.maxLength 40
+     */
+  manualDone: string[];
+}};
+};

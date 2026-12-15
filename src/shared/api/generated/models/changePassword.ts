@@ -11,11 +11,21 @@
  * **Convenciones:** dinero en **centavos de USD** (`2500` = 25,00 USD); fechas ISO 8601 en UTC; listados paginados `{ data, meta }`; errores con un único formato y `requestId`. Un dato de otro negocio responde `404`.
  * OpenAPI spec version: 1.0
  */
-import type { HealthControllerCheck503Status } from './healthControllerCheck503Status';
-import type { TerminusHealthCheckResult } from './terminusHealthCheckResult';
 
-export type HealthControllerCheck503 = TerminusHealthCheckResult & {
-  status?: HealthControllerCheck503Status;
-  error?: unknown;
-  details?: unknown;
-};
+/**
+ * Cambia la contraseña de quien tiene la sesión abierta
+ */
+export interface ChangePassword {
+  /**
+     * Contraseña actual
+     * @minLength 1
+     * @maxLength 128
+     */
+  currentPassword: string;
+  /**
+     * Contraseña nueva: entre 12 y 128 caracteres
+     * @minLength 12
+     * @maxLength 128
+     */
+  newPassword: string;
+}

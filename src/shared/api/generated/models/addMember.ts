@@ -11,13 +11,21 @@
  * **Convenciones:** dinero en **centavos de USD** (`2500` = 25,00 USD); fechas ISO 8601 en UTC; listados paginados `{ data, meta }`; errores con un único formato y `requestId`. Un dato de otro negocio responde `404`.
  * OpenAPI spec version: 1.0
  */
-import type { TerminusHealthIndicatorResultStatus } from './terminusHealthIndicatorResultStatus';
+import type { AddMemberRolesItem } from './addMemberRolesItem';
 
-export interface TerminusHealthIndicatorResult {
-  /** The status of this health indicator */
-  status: TerminusHealthIndicatorResultStatus;
-  /** Time the health indicator took to respond, in ms */
-  responseTime?: number;
-  /** Whether this result was served from the cache */
-  cachedResponse?: boolean;
+/**
+ * Agrega una persona al negocio sin enviar correo: si la cuenta es nueva, la respuesta trae una contraseña temporal
+ */
+export interface AddMember {
+  /**
+     * Correo de la persona (se guarda en minúsculas)
+     * @pattern ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+     */
+  email: string;
+  /**
+     * Roles que tendrá: `admin`, `sales`, `production`, `delivery`
+     * @minItems 1
+     * @maxItems 4
+     */
+  roles: AddMemberRolesItem[];
 }

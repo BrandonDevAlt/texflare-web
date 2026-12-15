@@ -12,10 +12,12 @@
  * OpenAPI spec version: 1.0
  */
 
-export type HealthControllerCheck503Status = typeof HealthControllerCheck503Status[keyof typeof HealthControllerCheck503Status];
+export type AddMemberRolesItem = typeof AddMemberRolesItem[keyof typeof AddMemberRolesItem];
 
 
-export const HealthControllerCheck503Status = {
-  error: 'error',
-  shutting_down: 'shutting_down',
+export const AddMemberRolesItem = {
+  admin: 'admin',
+  sales: 'sales',
+  production: 'production',
+  delivery: 'delivery',
 } as const;
