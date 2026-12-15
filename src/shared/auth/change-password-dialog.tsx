@@ -9,7 +9,7 @@ import { Alert } from '../ui/alert';
 import { Button } from '../ui/button';
 import { FormDialog } from '../ui/form-shell';
 import { useReportDirty } from '../ui/form-status';
-import { TextField } from '../ui/text-field';
+import { PasswordField } from '../ui/password-field';
 
 const changePasswordSchema = z
   .object({
@@ -62,23 +62,20 @@ function ChangePasswordForm({ onDone }: { onDone: () => void }) {
   return (
     <RequiredFields schema={changePasswordSchema}>
       <form onSubmit={submit} noValidate className="flex flex-col gap-3">
-        <TextField
+        <PasswordField
           label="Contraseña actual"
-          type="password"
           autoComplete="current-password"
           error={errors.currentPassword?.message}
           {...form.register('currentPassword')}
         />
-        <TextField
+        <PasswordField
           label="Contraseña nueva (mínimo 12 caracteres)"
-          type="password"
           autoComplete="new-password"
           error={errors.newPassword?.message}
           {...form.register('newPassword')}
         />
-        <TextField
+        <PasswordField
           label="Repite la contraseña nueva"
-          type="password"
           autoComplete="new-password"
           error={errors.confirmPassword?.message}
           {...form.register('confirmPassword')}

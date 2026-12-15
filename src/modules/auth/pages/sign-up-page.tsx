@@ -7,6 +7,7 @@ import { useAuthControllerSignUp } from '@/shared/api/generated/endpoints';
 import { applyServerErrors } from '@/shared/forms/apply-server-errors';
 import { Alert } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
+import { PasswordField } from '@/shared/ui/password-field';
 import { TextField } from '@/shared/ui/text-field';
 import { AuthLayout } from '../components/auth-layout';
 import {
@@ -77,9 +78,8 @@ export function SignUpPage() {
             error={errors.email?.message}
             {...form.register('email')}
           />
-          <TextField
+          <PasswordField
             label="Contraseña (mínimo 12 caracteres)"
-            type="password"
             autoComplete="new-password"
             error={errors.password?.message}
             {...form.register('password')}

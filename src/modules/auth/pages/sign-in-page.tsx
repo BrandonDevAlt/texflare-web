@@ -9,6 +9,7 @@ import { queryKeys } from '@/shared/api/query-keys';
 import { safeRedirect } from '@/shared/auth/redirect';
 import { Alert } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
+import { PasswordField } from '@/shared/ui/password-field';
 import { TextField } from '@/shared/ui/text-field';
 import { AuthLayout } from '../components/auth-layout';
 import {
@@ -54,9 +55,8 @@ export function SignInPage() {
             error={form.formState.errors.email?.message}
             {...form.register('email')}
           />
-          <TextField
+          <PasswordField
             label="Contraseña"
-            type="password"
             autoComplete="current-password"
             error={form.formState.errors.password?.message}
             {...form.register('password')}

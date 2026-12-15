@@ -6,7 +6,7 @@ import { describeError } from '@/shared/api/error-message';
 import { useAuthControllerResetPassword } from '@/shared/api/generated/endpoints';
 import { Alert } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
-import { TextField } from '@/shared/ui/text-field';
+import { PasswordField } from '@/shared/ui/password-field';
 import { AuthLayout } from '../components/auth-layout';
 import {
   resetPasswordFormSchema,
@@ -64,16 +64,14 @@ export function ResetPasswordPage() {
     <AuthLayout title="Nueva contraseña">
       <RequiredFields schema={resetPasswordFormSchema}>
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-          <TextField
+          <PasswordField
             label="Contraseña nueva (mínimo 12 caracteres)"
-            type="password"
             autoComplete="new-password"
             error={errors.password?.message}
             {...form.register('password')}
           />
-          <TextField
+          <PasswordField
             label="Repite la contraseña"
-            type="password"
             autoComplete="new-password"
             error={errors.confirmPassword?.message}
             {...form.register('confirmPassword')}

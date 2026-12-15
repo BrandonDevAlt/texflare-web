@@ -1,4 +1,4 @@
-import { useId, type ComponentProps } from 'react';
+import { useId, type ComponentProps, type ReactNode } from 'react';
 import { cn } from '../lib/cn';
 import { useIsRequired } from '../forms/required-fields';
 import { Input } from './input';
@@ -10,6 +10,8 @@ interface TextFieldProps extends ComponentProps<'input'> {
   error?: string | undefined;
   /** Help text under the field, linked with `aria-describedby`. */
   hint?: string;
+  /** Control placed inside the right edge of the input (e.g. a show/hide button). */
+  trailing?: ReactNode;
 }
 
 /** Labelled shadcn `Input` with an accessible error message. 44 px tall. */
@@ -17,6 +19,7 @@ export function TextField({
   label,
   error,
   hint,
+  trailing,
   className,
   required,
   ...props
@@ -37,14 +40,25 @@ export function TextField({
       >
         {label}
       </Label>
-      <Input
-        id={id}
-        aria-invalid={error ? true : undefined}
-        aria-required={isRequired ? true : undefined}
-        aria-describedby={describedBy}
-        className={cn('h-11 rounded-md bg-card px-3', className)}
-        {...props}
-      />
+      <div className="relative">
+        <Input
+          id={id}
+          aria-invalid={error ? true : undefined}
+          aria-required={isRequired ? true : undefined}
+          aria-describedby={describedBy}
+          className={cn(
+            'h-11 rounded-md bg-card px-3',
+            trailing && 'pr-12',
+            className,
+          )}
+          {...props}
+        />
+        {trailing ? (
+          <div className="absolute inset-y-0 right-0 flex items-center pr-1">
+            {trailing}
+          </div>
+        ) : null}
+      </div>
       {hint ? (
         <p id={hintId} className="text-xs text-muted-foreground">
           {hint}
