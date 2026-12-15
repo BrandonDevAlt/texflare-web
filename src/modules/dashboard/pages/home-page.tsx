@@ -11,6 +11,11 @@ import { formatCents, formatLongDate } from '@/shared/lib/format';
 import { Button } from '@/shared/ui/button';
 import { Stagger, StaggerItem } from '@/shared/ui/motion';
 import { dashboardQueries } from '../api/queries';
+import {
+  ChartCardSkeleton,
+  ListCardSkeleton,
+  PipelineSkeleton,
+} from '../components/dashboard-skeleton';
 import { ActiveDeliveries } from '../components/active-deliveries';
 import { KpiCard } from '../components/kpi-card';
 import { MaterialAlerts } from '../components/material-alerts';
@@ -100,6 +105,7 @@ export function HomePage() {
           <StaggerItem>
             <KpiCard
               label="Órdenes en producción"
+              loading={operations.isLoading}
               value={production ? String(active) : dash}
               {...(production
                 ? { animated: { value: active, format: formatCount } }
@@ -118,6 +124,7 @@ export function HomePage() {
           <StaggerItem>
             <KpiCard
               label="Insumos bajo mínimo"
+              loading={alerts.isLoading}
               value={alerts.data ? String(alerts.data.meta.total) : dash}
               {...(alerts.data
                 ? {
@@ -138,6 +145,7 @@ export function HomePage() {
           <StaggerItem>
             <KpiCard
               label="Pedidos por despachar"
+              loading={operations.isLoading}
               value={
                 operations.data
                   ? String(
@@ -157,6 +165,7 @@ export function HomePage() {
             <KpiCard
               featured
               label="Ganancia estimada del mes"
+              loading={profit.isLoading}
               value={profit.data ? formatCents(profit.data.profitCents) : dash}
               {...(profit.data
                 ? {
@@ -174,8 +183,12 @@ export function HomePage() {
         ) : null}
       </Stagger>
 
-      {can('production') && production ? (
-        <ProductionPipeline production={production} />
+      {can('production') ? (
+        production ? (
+          <ProductionPipeline production={production} />
+        ) : operations.isLoading ? (
+          <PipelineSkeleton />
+        ) : null
       ) : null}
 
       {can('orders') || can('production') ? (
@@ -184,12 +197,24 @@ export function HomePage() {
             <div
               className={can('production') ? 'xl:col-span-2' : 'xl:col-span-3'}
             >
-              <RecentOrders orders={orders.data?.data ?? []} />
+              {orders.isLoading ? (
+                <ListCardSkeleton label="pedidos recientes" rows={5} />
+              ) : (
+                <RecentOrders orders={orders.data?.data ?? []} />
+              )}
             </div>
           ) : null}
           {can('production') ? (
             <div className={can('orders') ? 'xl:col-span-1' : 'xl:col-span-3'}>
-              <MaterialAlerts items={alerts.data?.data ?? []} />
+              {alerts.isLoading ? (
+                <ListCardSkeleton
+                  label="alertas de materia prima"
+                  rows={4}
+                  rowClassName="h-14"
+                />
+              ) : (
+                <MaterialAlerts items={alerts.data?.data ?? []} />
+              )}
             </div>
           ) : null}
         </section>
@@ -199,14 +224,26 @@ export function HomePage() {
         <section className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-5">
           {can('dispatch') ? (
             <div className={can('finance') ? 'xl:col-span-2' : 'xl:col-span-5'}>
-              <ActiveDeliveries deliveries={deliveries.data?.data ?? []} />
+              {deliveries.isLoading ? (
+                <ListCardSkeleton
+                  label="entregas activas"
+                  rows={4}
+                  rowClassName="h-12"
+                />
+              ) : (
+                <ActiveDeliveries deliveries={deliveries.data?.data ?? []} />
+              )}
             </div>
           ) : null}
-          {can('finance') && sales.data ? (
+          {can('finance') && (sales.data || sales.isLoading) ? (
             <div
               className={can('dispatch') ? 'xl:col-span-3' : 'xl:col-span-5'}
             >
-              <SalesTrend report={sales.data} />
+              {sales.data ? (
+                <SalesTrend report={sales.data} />
+              ) : (
+                <ChartCardSkeleton label="ventas de los últimos 30 días" />
+              )}
             </div>
           ) : null}
         </section>

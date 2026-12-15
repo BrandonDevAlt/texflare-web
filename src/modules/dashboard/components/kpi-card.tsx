@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { cn } from '@/shared/lib/cn';
 import { AnimatedNumber } from '@/shared/ui/animated-number';
 import { Badge } from '@/shared/ui/badge';
+import { Skeleton } from '@/shared/ui/skeleton';
 
 interface KpiCardProps {
   label: string;
@@ -16,6 +17,8 @@ interface KpiCardProps {
   featured?: boolean;
   iconClassName?: string;
   sparkline?: readonly number[];
+  /** Shows placeholders of the same size while the figure loads. */
+  loading?: boolean;
 }
 
 export function Sparkline({ points }: { points: readonly number[] }) {
@@ -58,6 +61,7 @@ export function KpiCard({
   featured = false,
   iconClassName,
   sparkline,
+  loading = false,
 }: KpiCardProps) {
   return (
     <div>
@@ -82,7 +86,9 @@ export function KpiCard({
           </span>
         </div>
         <p className="font-display text-[34px] leading-[38px] font-extrabold tabular-nums">
-          {animated ? (
+          {loading ? (
+            <Skeleton className="my-0.5 h-[34px] w-24" />
+          ) : animated ? (
             <AnimatedNumber value={animated.value} format={animated.format} />
           ) : (
             value
@@ -95,7 +101,7 @@ export function KpiCard({
               !featured && 'text-muted-foreground',
             )}
           >
-            {children}
+            {loading ? <Skeleton className="h-4 w-40" /> : children}
           </div>
           {sparkline ? <Sparkline points={sparkline} /> : null}
         </div>
