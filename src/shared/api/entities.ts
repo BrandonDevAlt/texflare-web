@@ -175,7 +175,8 @@ export type PaymentMethod = (typeof paymentMethods)[number];
 
 export const orderSummarySchema = z.object({
   id,
-  number: z.number(),
+  /** `null` while the order is a draft: the number is assigned on confirmation. */
+  number: z.number().nullable(),
   status: z.enum(orderStatuses),
   branchId: id,
   branchName: z.string(),
@@ -307,6 +308,17 @@ export const recipeSchema = z.object({
   ),
 });
 export type Recipe = z.infer<typeof recipeSchema>;
+
+export const recipeListItemSchema = z.object({
+  variantId: id,
+  productName: z.string(),
+  sku: z.string(),
+  size: z.string(),
+  color: z.string(),
+  lines: recipeSchema.shape.lines,
+});
+export type RecipeListItem = z.infer<typeof recipeListItemSchema>;
+export const recipePageSchema = pageSchema(recipeListItemSchema);
 
 export const deliveryStatuses = [
   'pending',

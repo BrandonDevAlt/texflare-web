@@ -66,6 +66,7 @@ import type {
   OrdersControllerListParams,
   ProductionControllerListParams,
   ProductsControllerListParams,
+  RecipesControllerListParams,
   RecordInventoryMovement,
   RecordMaterialMovement,
   RefreshToken,
@@ -3198,6 +3199,270 @@ export const useMembersControllerSetRoles = <TError = ErrorResponse,
         TContext
       > => {
       return useMutation(getMembersControllerSetRolesMutationOptions(options), queryClient);
+    }
+
+export type membersControllerResetPasswordResponse201 = {
+  data: void
+  status: 201
+}
+
+export type membersControllerResetPasswordResponse400 = {
+  data: ErrorResponse
+  status: 400
+}
+
+export type membersControllerResetPasswordResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type membersControllerResetPasswordResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type membersControllerResetPasswordResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type membersControllerResetPasswordResponseSuccess = (membersControllerResetPasswordResponse201) & {
+  headers: Headers;
+};
+export type membersControllerResetPasswordResponseError = (membersControllerResetPasswordResponse400 | membersControllerResetPasswordResponse401 | membersControllerResetPasswordResponse403 | membersControllerResetPasswordResponse404) & {
+  headers: Headers;
+};
+
+export type membersControllerResetPasswordResponse = (membersControllerResetPasswordResponseSuccess | membersControllerResetPasswordResponseError)
+
+export const getMembersControllerResetPasswordUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/members/${id}/reset-password`
+}
+
+/**
+ * Genera una contraseña temporal nueva para quien olvidó la suya y cierra sus sesiones abiertas. La contraseña se devuelve una sola vez. No funciona con el propietario, con uno mismo ni con cuentas que también pertenecen a otros negocios (esas usan "Olvidé mi contraseña").
+ *
+ * **Necesarios:**
+ * - Sesión iniciada con el correo verificado (`POST /auth/sign-in` o `POST /auth/token`)
+ * - Negocio activo (el de tu sesión)
+ * - Rol propietario o `admin`
+ * - Miembro existente (`GET /members`, usa su `membershipId`)
+ *
+ * **Ejemplo:**
+ * ```http
+ * POST /api/v1/members/{id}/reset-password
+ * ```
+ * @summary Genera una contraseña temporal nueva (se devuelve una sola vez) y cierra las sesiones de esa persona; solo cuentas que pertenecen solo a este negocio
+ */
+export const membersControllerResetPassword = async (id: string, options?: Parameters<typeof httpClient>[1]): Promise<membersControllerResetPasswordResponse> => {
+
+  return httpClient<membersControllerResetPasswordResponse>(getMembersControllerResetPasswordUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getMembersControllerResetPasswordMutationKey = () => ['membersControllerResetPassword'] as const;
+
+export const getMembersControllerResetPasswordMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof membersControllerResetPassword>>, TError,MembersControllerResetPasswordMutationVariables, TContext>, request?: SecondParameter<typeof httpClient>}
+): UseMutationOptions<Awaited<ReturnType<typeof membersControllerResetPassword>>, TError,MembersControllerResetPasswordMutationVariables, TContext> => {
+
+const mutationKey = getMembersControllerResetPasswordMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof membersControllerResetPassword>>, MembersControllerResetPasswordMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  membersControllerResetPassword(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MembersControllerResetPasswordMutationResult = NonNullable<Awaited<ReturnType<typeof membersControllerResetPassword>>>
+
+    export type MembersControllerResetPasswordMutationError = ErrorResponse
+    export type MembersControllerResetPasswordMutationVariables = {id: string}
+
+    /**
+ * Genera una contraseña temporal nueva para quien olvidó la suya y cierra sus sesiones abiertas. La contraseña se devuelve una sola vez. No funciona con el propietario, con uno mismo ni con cuentas que también pertenecen a otros negocios (esas usan "Olvidé mi contraseña").
+ *
+ * **Necesarios:**
+ * - Sesión iniciada con el correo verificado (`POST /auth/sign-in` o `POST /auth/token`)
+ * - Negocio activo (el de tu sesión)
+ * - Rol propietario o `admin`
+ * - Miembro existente (`GET /members`, usa su `membershipId`)
+ *
+ * **Ejemplo:**
+ * ```http
+ * POST /api/v1/members/{id}/reset-password
+ * ```
+ * @summary Genera una contraseña temporal nueva (se devuelve una sola vez) y cierra las sesiones de esa persona; solo cuentas que pertenecen solo a este negocio
+ */
+export const useMembersControllerResetPassword = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof membersControllerResetPassword>>, TError,MembersControllerResetPasswordMutationVariables, TContext>, request?: SecondParameter<typeof httpClient>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof membersControllerResetPassword>>,
+        TError,
+        MembersControllerResetPasswordMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMembersControllerResetPasswordMutationOptions(options), queryClient);
+    }
+
+export type membersControllerRemoveResponse204 = {
+  data: void
+  status: 204
+}
+
+export type membersControllerRemoveResponse400 = {
+  data: ErrorResponse
+  status: 400
+}
+
+export type membersControllerRemoveResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type membersControllerRemoveResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type membersControllerRemoveResponse404 = {
+  data: ErrorResponse
+  status: 404
+}
+
+export type membersControllerRemoveResponseSuccess = (membersControllerRemoveResponse204) & {
+  headers: Headers;
+};
+export type membersControllerRemoveResponseError = (membersControllerRemoveResponse400 | membersControllerRemoveResponse401 | membersControllerRemoveResponse403 | membersControllerRemoveResponse404) & {
+  headers: Headers;
+};
+
+export type membersControllerRemoveResponse = (membersControllerRemoveResponseSuccess | membersControllerRemoveResponseError)
+
+export const getMembersControllerRemoveUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/members/${id}`
+}
+
+/**
+ * Quita a una persona del negocio. Pierde el acceso de inmediato; la cuenta y los registros históricos se conservan. No aplica al propietario ni a uno mismo.
+ *
+ * **Necesarios:**
+ * - Sesión iniciada con el correo verificado (`POST /auth/sign-in` o `POST /auth/token`)
+ * - Negocio activo (el de tu sesión)
+ * - Rol propietario o `admin`
+ * - Miembro existente (`GET /members`, usa su `membershipId`)
+ *
+ * **Ejemplo:**
+ * ```http
+ * DELETE /api/v1/members/{id}
+ * ```
+ * @summary Quita a una persona del negocio (no al propietario ni a ti mismo); su cuenta y sus datos históricos se conservan
+ */
+export const membersControllerRemove = async (id: string, options?: Parameters<typeof httpClient>[1]): Promise<membersControllerRemoveResponse> => {
+
+  return httpClient<membersControllerRemoveResponse>(getMembersControllerRemoveUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getMembersControllerRemoveMutationKey = () => ['membersControllerRemove'] as const;
+
+export const getMembersControllerRemoveMutationOptions = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof membersControllerRemove>>, TError,MembersControllerRemoveMutationVariables, TContext>, request?: SecondParameter<typeof httpClient>}
+): UseMutationOptions<Awaited<ReturnType<typeof membersControllerRemove>>, TError,MembersControllerRemoveMutationVariables, TContext> => {
+
+const mutationKey = getMembersControllerRemoveMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof membersControllerRemove>>, MembersControllerRemoveMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  membersControllerRemove(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MembersControllerRemoveMutationResult = NonNullable<Awaited<ReturnType<typeof membersControllerRemove>>>
+
+    export type MembersControllerRemoveMutationError = ErrorResponse
+    export type MembersControllerRemoveMutationVariables = {id: string}
+
+    /**
+ * Quita a una persona del negocio. Pierde el acceso de inmediato; la cuenta y los registros históricos se conservan. No aplica al propietario ni a uno mismo.
+ *
+ * **Necesarios:**
+ * - Sesión iniciada con el correo verificado (`POST /auth/sign-in` o `POST /auth/token`)
+ * - Negocio activo (el de tu sesión)
+ * - Rol propietario o `admin`
+ * - Miembro existente (`GET /members`, usa su `membershipId`)
+ *
+ * **Ejemplo:**
+ * ```http
+ * DELETE /api/v1/members/{id}
+ * ```
+ * @summary Quita a una persona del negocio (no al propietario ni a ti mismo); su cuenta y sus datos históricos se conservan
+ */
+export const useMembersControllerRemove = <TError = ErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof membersControllerRemove>>, TError,MembersControllerRemoveMutationVariables, TContext>, request?: SecondParameter<typeof httpClient>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof membersControllerRemove>>,
+        TError,
+        MembersControllerRemoveMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMembersControllerRemoveMutationOptions(options), queryClient);
     }
 
 export type adminTenantsControllerCreateResponse201 = {
@@ -11827,6 +12092,201 @@ export const useProductionControllerCancel = <TError = ErrorResponse,
       > => {
       return useMutation(getProductionControllerCancelMutationOptions(options), queryClient);
     }
+
+export type recipesControllerListResponse200 = {
+  data: void
+  status: 200
+}
+
+export type recipesControllerListResponse400 = {
+  data: ErrorResponse
+  status: 400
+}
+
+export type recipesControllerListResponse401 = {
+  data: ErrorResponse
+  status: 401
+}
+
+export type recipesControllerListResponse403 = {
+  data: ErrorResponse
+  status: 403
+}
+
+export type recipesControllerListResponseSuccess = (recipesControllerListResponse200) & {
+  headers: Headers;
+};
+export type recipesControllerListResponseError = (recipesControllerListResponse400 | recipesControllerListResponse401 | recipesControllerListResponse403) & {
+  headers: Headers;
+};
+
+export type recipesControllerListResponse = (recipesControllerListResponseSuccess | recipesControllerListResponseError)
+
+export const getRecipesControllerListUrl = (params?: RecipesControllerListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/recipes?${stringifiedParams}` : `/api/v1/recipes`
+}
+
+/**
+ * Lista las variantes que ya tienen receta, con producto, talle, color y materiales por unidad. Admite `search` por producto, SKU, talle o color.
+ *
+ * **Necesarios:**
+ * - Sesión iniciada con el correo verificado (`POST /auth/sign-in` o `POST /auth/token`)
+ * - Negocio activo (el de tu sesión)
+ *
+ * **Ejemplo:**
+ * ```http
+ * GET /api/v1/recipes?search=camiseta&page=1
+ * ```
+ * @summary Lista las variantes que ya tienen receta, con sus materiales
+ */
+export const recipesControllerList = async (params?: RecipesControllerListParams, options?: Parameters<typeof httpClient>[1]): Promise<recipesControllerListResponse> => {
+
+  return httpClient<recipesControllerListResponse>(getRecipesControllerListUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getRecipesControllerListQueryKey = (params?: RecipesControllerListParams,) => {
+    return [
+    `/api/v1/recipes`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getRecipesControllerListQueryOptions = <TData = Awaited<ReturnType<typeof recipesControllerList>>, TError = ErrorResponse>(params?: RecipesControllerListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recipesControllerList>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getRecipesControllerListQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof recipesControllerList>>> = ({ signal }) => recipesControllerList(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof recipesControllerList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type RecipesControllerListQueryResult = NonNullable<Awaited<ReturnType<typeof recipesControllerList>>>
+export type RecipesControllerListQueryError = ErrorResponse
+
+
+/**
+ * Lista las variantes que ya tienen receta, con producto, talle, color y materiales por unidad. Admite `search` por producto, SKU, talle o color.
+ *
+ * **Necesarios:**
+ * - Sesión iniciada con el correo verificado (`POST /auth/sign-in` o `POST /auth/token`)
+ * - Negocio activo (el de tu sesión)
+ *
+ * **Ejemplo:**
+ * ```http
+ * GET /api/v1/recipes?search=camiseta&page=1
+ * ```
+ * @summary Lista las variantes que ya tienen receta, con sus materiales
+ */
+export function useRecipesControllerList<TData = Awaited<ReturnType<typeof recipesControllerList>>, TError = ErrorResponse>(
+ params: undefined |  RecipesControllerListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof recipesControllerList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof recipesControllerList>>,
+          TError,
+          Awaited<ReturnType<typeof recipesControllerList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof httpClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Lista las variantes que ya tienen receta, con producto, talle, color y materiales por unidad. Admite `search` por producto, SKU, talle o color.
+ *
+ * **Necesarios:**
+ * - Sesión iniciada con el correo verificado (`POST /auth/sign-in` o `POST /auth/token`)
+ * - Negocio activo (el de tu sesión)
+ *
+ * **Ejemplo:**
+ * ```http
+ * GET /api/v1/recipes?search=camiseta&page=1
+ * ```
+ * @summary Lista las variantes que ya tienen receta, con sus materiales
+ */
+export function useRecipesControllerList<TData = Awaited<ReturnType<typeof recipesControllerList>>, TError = ErrorResponse>(
+ params?: RecipesControllerListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recipesControllerList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof recipesControllerList>>,
+          TError,
+          Awaited<ReturnType<typeof recipesControllerList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof httpClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Lista las variantes que ya tienen receta, con producto, talle, color y materiales por unidad. Admite `search` por producto, SKU, talle o color.
+ *
+ * **Necesarios:**
+ * - Sesión iniciada con el correo verificado (`POST /auth/sign-in` o `POST /auth/token`)
+ * - Negocio activo (el de tu sesión)
+ *
+ * **Ejemplo:**
+ * ```http
+ * GET /api/v1/recipes?search=camiseta&page=1
+ * ```
+ * @summary Lista las variantes que ya tienen receta, con sus materiales
+ */
+export function useRecipesControllerList<TData = Awaited<ReturnType<typeof recipesControllerList>>, TError = ErrorResponse>(
+ params?: RecipesControllerListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recipesControllerList>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Lista las variantes que ya tienen receta, con producto, talle, color y materiales por unidad. Admite `search` por producto, SKU, talle o color.
+ *
+ * **Necesarios:**
+ * - Sesión iniciada con el correo verificado (`POST /auth/sign-in` o `POST /auth/token`)
+ * - Negocio activo (el de tu sesión)
+ *
+ * **Ejemplo:**
+ * ```http
+ * GET /api/v1/recipes?search=camiseta&page=1
+ * ```
+ * @summary Lista las variantes que ya tienen receta, con sus materiales
+ */
+export function useRecipesControllerList<TData = Awaited<ReturnType<typeof recipesControllerList>>, TError = ErrorResponse>(
+ params?: RecipesControllerListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recipesControllerList>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getRecipesControllerListQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export type recipesControllerGetResponse200 = {
   data: void

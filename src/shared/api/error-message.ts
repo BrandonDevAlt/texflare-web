@@ -1,3 +1,4 @@
+import { ZodError } from 'zod';
 import { isApiError } from './api-error';
 
 /** Message for the user. The API already sends `message` in Spanish. */
@@ -22,6 +23,9 @@ export function describeError(
         : 'Ocurrió un error en el servidor.';
     }
     return error.message;
+  }
+  if (error instanceof ZodError) {
+    return 'La respuesta del servidor no tiene el formato esperado.';
   }
   return 'No se pudo conectar con el servidor.';
 }

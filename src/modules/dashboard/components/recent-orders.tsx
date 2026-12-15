@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import type { OrderSummary } from '@/shared/api/entities';
-import { orderStatusLabels } from '@/shared/lib/labels';
+import { orderNumberLabel, orderStatusLabels } from '@/shared/lib/labels';
 import { formatCents } from '@/shared/lib/money';
 import { formatShortDate } from '@/shared/lib/format';
 import { Button } from '@/shared/ui/button';
@@ -51,7 +51,7 @@ export function RecentOrders({ orders }: { orders: readonly OrderSummary[] }) {
                     params={{ id: order.id }}
                     className="text-primary hover:underline"
                   >
-                    #{order.number}
+                    {orderNumberLabel(order.number)}
                   </Link>
                 </TableCell>
                 <TableCell>{order.customerName ?? 'Sin cliente'}</TableCell>

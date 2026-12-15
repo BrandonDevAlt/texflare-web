@@ -77,3 +77,8 @@ export const stockLevelLabels = {
   low: 'Bajo mínimo',
   out: 'Agotado',
 } as const;
+
+/** `#12` for a confirmed order, `Borrador` while it has no number yet. */
+export function orderNumberLabel(number: number | null): string {
+  return number === null ? 'Borrador' : `#${number}`;
+}

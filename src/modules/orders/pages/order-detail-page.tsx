@@ -10,6 +10,7 @@ import {
   orderStatusLabels,
   paymentMethodLabels,
   paymentStatusLabels,
+  orderNumberLabel,
 } from '@/shared/lib/labels';
 import { formatCents } from '@/shared/lib/money';
 import { PageHeader } from '@/shared/layout/page-header';
@@ -92,7 +93,7 @@ export function OrderDetailPage() {
               return (
                 <>
                   <PageHeader
-                    title={`Pedido #${data.number}`}
+                    title={`Pedido ${orderNumberLabel(data.number)}`}
                     description={`${data.customerName ?? 'Sin cliente'} · ${data.branchName} · creado ${formatDateTime(data.createdAt)}`}
                     actions={
                       <>

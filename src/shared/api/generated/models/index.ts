@@ -65,6 +65,7 @@ export * from './productionItemInput';
 export * from './productionItemResult';
 export * from './productsControllerListParams';
 export * from './recipeLine';
+export * from './recipesControllerListParams';
 export * from './recordInventoryMovement';
 export * from './recordInventoryMovementDirection';
 export * from './recordInventoryMovementReason';

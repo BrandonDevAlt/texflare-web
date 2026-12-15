@@ -5,7 +5,11 @@ import { orderStatuses, paymentStatuses } from '@/shared/api/entities';
 import { canAccess } from '@/shared/auth/can';
 import { useSession } from '@/shared/auth/session-context';
 import { formatDate } from '@/shared/lib/dates';
-import { orderStatusLabels, paymentStatusLabels } from '@/shared/lib/labels';
+import {
+  orderNumberLabel,
+  orderStatusLabels,
+  paymentStatusLabels,
+} from '@/shared/lib/labels';
 import { formatCents } from '@/shared/lib/money';
 import { PageHeader } from '@/shared/layout/page-header';
 import { useListSearch } from '@/shared/router/use-list-search';
@@ -132,7 +136,7 @@ export function OrdersPage() {
                           params={{ id: order.id }}
                           className="text-primary hover:underline"
                         >
-                          #{order.number}
+                          {orderNumberLabel(order.number)}
                         </Link>
                       </TableCell>
                       <TableCell>

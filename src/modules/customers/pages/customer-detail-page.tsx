@@ -12,7 +12,11 @@ import {
   SmartButton,
   useRecordEditor,
 } from '@/shared/layout/record-view';
-import { orderStatusLabels, paymentStatusLabels } from '@/shared/lib/labels';
+import {
+  orderNumberLabel,
+  orderStatusLabels,
+  paymentStatusLabels,
+} from '@/shared/lib/labels';
 import { formatCents } from '@/shared/lib/money';
 import { formatDate } from '@/shared/lib/dates';
 import { Button } from '@/shared/ui/button';
@@ -160,7 +164,7 @@ export function CustomerDetailPage() {
                                   params={{ id: order.id }}
                                   className="text-primary hover:underline"
                                 >
-                                  #{order.number}
+                                  {orderNumberLabel(order.number)}
                                 </Link>
                               </TableCell>
                               <TableCell>

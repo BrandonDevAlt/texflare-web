@@ -11,6 +11,7 @@ import { Button } from '@/shared/ui/button';
 import { useReportDirty } from '@/shared/ui/form-shell';
 import { Card } from '@/shared/ui/card';
 import { SelectField } from '@/shared/ui/select-field';
+import { orderNumberLabel } from '@/shared/lib/labels';
 import { TextField } from '@/shared/ui/text-field';
 import { useCreateDelivery, useUpdateDelivery } from '../api/mutations';
 import {
@@ -111,7 +112,7 @@ export function DeliveryForm({
             disabled={delivery !== undefined}
             options={(orders.data?.data ?? []).map((order) => ({
               value: order.id,
-              label: `#${order.number} · ${order.customerName ?? 'Sin cliente'} · ${order.branchName}`,
+              label: `${orderNumberLabel(order.number)} · ${order.customerName ?? 'Sin cliente'} · ${order.branchName}`,
             }))}
             error={errors.orderId?.message}
             {...form.register('orderId')}
