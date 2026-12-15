@@ -22,13 +22,13 @@ export function currentMonth(now = new Date()): { from: string; to: string } {
   };
 }
 
-/** Date inputs (browser zone) to an inclusive ISO range: start of `from` to end of `to`. */
-export function rangeToIso(
+/**
+ * Query params for the reports API. It takes inclusive calendar days
+ * (`YYYY-MM-DD`, UTC), not timestamps, so the date inputs go as they are.
+ */
+export function rangeToQuery(
   from: string,
   to: string,
 ): { from: string; to: string } {
-  return {
-    from: new Date(`${from}T00:00:00`).toISOString(),
-    to: new Date(`${to}T23:59:59.999`).toISOString(),
-  };
+  return { from, to };
 }

@@ -13,7 +13,7 @@ import {
 } from '@/shared/api/entities';
 import { queryKeys } from '@/shared/api/query-keys';
 import { parseResponse } from '@/shared/api/response-schemas';
-import { rangeToIso } from '@/shared/lib/date-range';
+import { rangeToQuery } from '@/shared/lib/date-range';
 
 export function salesReportQueryOptions(range: {
   from: string;
@@ -26,7 +26,7 @@ export function salesReportQueryOptions(range: {
       parseResponse(
         salesReportSchema,
         await reportsControllerSales({
-          ...rangeToIso(range.from, range.to),
+          ...rangeToQuery(range.from, range.to),
           groupBy: range.groupBy,
         }),
       ),
@@ -39,7 +39,7 @@ export function profitReportQueryOptions(range: { from: string; to: string }) {
     queryFn: async () =>
       parseResponse(
         profitReportSchema,
-        await reportsControllerProfit(rangeToIso(range.from, range.to)),
+        await reportsControllerProfit(rangeToQuery(range.from, range.to)),
       ),
   });
 }

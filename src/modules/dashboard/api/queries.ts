@@ -17,7 +17,7 @@ import {
 } from '@/shared/api/entities';
 import { queryKeys } from '@/shared/api/query-keys';
 import { parseResponse } from '@/shared/api/response-schemas';
-import { currentMonth, lastDays, rangeToIso } from '@/shared/lib/date-range';
+import { currentMonth, lastDays, rangeToQuery } from '@/shared/lib/date-range';
 
 export const dashboardQueries = {
   operations: () =>
@@ -63,7 +63,7 @@ export const dashboardQueries = {
       queryFn: async () =>
         parseResponse(
           profitReportSchema,
-          await reportsControllerProfit(rangeToIso(range.from, range.to)),
+          await reportsControllerProfit(rangeToQuery(range.from, range.to)),
         ),
     });
   },
@@ -75,7 +75,7 @@ export const dashboardQueries = {
         parseResponse(
           salesReportSchema,
           await reportsControllerSales({
-            ...rangeToIso(range.from, range.to),
+            ...rangeToQuery(range.from, range.to),
             groupBy: 'day',
           }),
         ),
