@@ -1,5 +1,10 @@
 import type { NavItem } from '../router/app-module';
-import { findNavTrail, groupNavItems } from './nav-groups';
+import {
+  activeChild,
+  findNavTrail,
+  groupNavItems,
+  isItemActive,
+} from './nav-groups';
 
 const items: NavItem[] = [
   { to: '/', label: 'Inicio', order: 0 },
@@ -30,5 +35,34 @@ describe('findNavTrail', () => {
   });
   it('has no trail for unknown paths', () => {
     expect(findNavTrail(items, '/nope')).toBeUndefined();
+  });
+});
+
+describe('nav children', () => {
+  const production: NavItem = {
+    to: '/production-orders',
+    label: 'Producción',
+    order: 250,
+    group: 'production',
+    children: [
+      { to: '/production-orders', label: 'Órdenes' },
+      { to: '/recipes', label: 'Recetas' },
+    ],
+  };
+
+  it('keeps the item active on its sub-screens and names the current one', () => {
+    expect(isItemActive(production, '/recipes/abc')).toBe(true);
+    expect(activeChild(production, '/recipes/abc')?.label).toBe('Recetas');
+    expect(activeChild(production, '/production-orders/x')?.label).toBe(
+      'Órdenes',
+    );
+    expect(isItemActive(production, '/orders')).toBe(false);
+  });
+
+  it('builds the trail group › item › sub-screen', () => {
+    const trail = findNavTrail([production], '/recipes');
+    expect(trail?.group).toBe('Producción');
+    expect(trail?.item.label).toBe('Producción');
+    expect(trail?.child?.label).toBe('Recetas');
   });
 });

@@ -11,6 +11,11 @@ export const materialsModule: AppModule = {
       label: 'Materia prima',
       order: 200,
       group: 'inventory',
+      children: [
+        { to: '/materials', label: 'Catálogo' },
+        { to: '/materials/alerts', label: 'Alertas' },
+        { to: '/material-movements', label: 'Movimientos' },
+      ],
       icon: Layers,
       roles: ['admin', 'production'],
     },

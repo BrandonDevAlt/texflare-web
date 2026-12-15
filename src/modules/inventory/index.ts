@@ -11,6 +11,11 @@ export const inventoryModule: AppModule = {
       label: 'Inventario',
       order: 310,
       group: 'inventory',
+      children: [
+        { to: '/inventory', label: 'Existencias' },
+        { to: '/inventory/alerts', label: 'Alertas' },
+        { to: '/inventory/movements', label: 'Movimientos' },
+      ],
       icon: Package,
       roles: ['admin', 'sales', 'production', 'delivery'],
     },

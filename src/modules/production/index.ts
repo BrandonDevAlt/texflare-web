@@ -11,6 +11,10 @@ export const productionModule: AppModule = {
       label: 'Producción',
       order: 250,
       group: 'production',
+      children: [
+        { to: '/production-orders', label: 'Órdenes' },
+        { to: '/recipes', label: 'Recetas' },
+      ],
       icon: Factory,
       roles: ['admin', 'production', 'sales'],
     },

@@ -3,7 +3,7 @@ import {
   lazyRouteComponent,
   type AnyRoute,
 } from '@tanstack/react-router';
-import { productionSearchSchema } from './search';
+import { productionSearchSchema, recipesSearchSchema } from './search';
 
 export function createProductionRoutes(parent: AnyRoute): AnyRoute[] {
   return [
@@ -35,6 +35,7 @@ export function createProductionRoutes(parent: AnyRoute): AnyRoute[] {
     createRoute({
       getParentRoute: () => parent,
       path: '/recipes',
+      validateSearch: (search) => recipesSearchSchema.parse(search),
       component: lazyRouteComponent(
         () => import('./pages/recipes-page'),
         'RecipesPage',

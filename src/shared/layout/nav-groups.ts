@@ -1,4 +1,4 @@
-import type { NavGroup, NavItem } from '../router/app-module';
+import type { NavChild, NavGroup, NavItem } from '../router/app-module';
 
 export const navGroupLabels: Record<NavGroup, string> = {
   sales: 'Ventas',
@@ -15,6 +15,29 @@ const groupOrder: readonly NavGroup[] = [
   'finance',
   'settings',
 ];
+
+export function matchesPath(pathname: string, to: string): boolean {
+  return to === '/'
+    ? pathname === '/'
+    : pathname === to || pathname.startsWith(`${to}/`);
+}
+
+/** The sub-screen the user is on: the longest matching child path. */
+export function activeChild(
+  item: NavItem,
+  pathname: string,
+): NavChild | undefined {
+  return [...(item.children ?? [])]
+    .filter((child) => matchesPath(pathname, child.to))
+    .sort((a, b) => b.to.length - a.to.length)[0];
+}
+
+/** An item is active on its own path or on any of its sub-screens. */
+export function isItemActive(item: NavItem, pathname: string): boolean {
+  return (
+    matchesPath(pathname, item.to) || activeChild(item, pathname) !== undefined
+  );
+}
 
 export interface NavSection {
   /** `undefined` for the ungrouped items (home). */
@@ -39,21 +62,26 @@ export function groupNavItems(items: readonly NavItem[]): NavSection[] {
   return sections;
 }
 
-/** The label of the group an item belongs to, for the breadcrumb. */
+/** Where the user is: group › item › sub-screen, for the sidebar and the breadcrumb. */
 export function findNavTrail(
   items: readonly NavItem[],
   pathname: string,
-): { group: string | undefined; item: NavItem } | undefined {
-  const matches = items.filter((item) =>
-    item.to === '/'
-      ? pathname === '/'
-      : pathname === item.to || pathname.startsWith(`${item.to}/`),
-  );
-  const item = matches.sort((a, b) => b.to.length - a.to.length)[0];
+):
+  | { group: string | undefined; item: NavItem; child: NavChild | undefined }
+  | undefined {
+  const score = (item: NavItem) =>
+    Math.max(
+      matchesPath(pathname, item.to) ? item.to.length : -1,
+      activeChild(item, pathname)?.to.length ?? -1,
+    );
+  const item = items
+    .filter((candidate) => isItemActive(candidate, pathname))
+    .sort((a, b) => score(b) - score(a))[0];
   return item
     ? {
         group: item.group ? navGroupLabels[item.group] : undefined,
         item,
+        child: activeChild(item, pathname),
       }
     : undefined;
 }

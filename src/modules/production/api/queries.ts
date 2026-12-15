@@ -3,11 +3,16 @@ import {
   productionControllerGet,
   productionControllerList,
   recipesControllerGet,
+  recipesControllerList,
 } from '@/shared/api/generated/endpoints';
-import type { ProductionControllerListParams } from '@/shared/api/generated/models';
+import type {
+  ProductionControllerListParams,
+  RecipesControllerListParams,
+} from '@/shared/api/generated/models';
 import {
   productionDetailSchema,
   productionPageSchema,
+  recipePageSchema,
   recipeSchema,
 } from '@/shared/api/entities';
 import { queryKeys } from '@/shared/api/query-keys';
@@ -39,5 +44,13 @@ export function recipeQueryOptions(variantId: string) {
     queryKey: [...queryKeys.production, 'recipe', variantId],
     queryFn: async () =>
       parseResponse(recipeSchema, await recipesControllerGet(variantId)),
+  });
+}
+
+export function recipesListQueryOptions(params: RecipesControllerListParams) {
+  return queryOptions({
+    queryKey: [...queryKeys.production, 'recipes', params],
+    queryFn: async () =>
+      parseResponse(recipePageSchema, await recipesControllerList(params)),
   });
 }

@@ -56,9 +56,23 @@ export function Topbar({ items }: { items: readonly NavItem[] }) {
               <ChevronRight aria-hidden="true" className="size-3.5" />
             </>
           ) : null}
-          <span className="font-semibold text-foreground">
+          <span
+            className={
+              trail.child && trail.child.label !== trail.item.label
+                ? undefined
+                : 'font-semibold text-foreground'
+            }
+          >
             {trail.item.label}
           </span>
+          {trail.child && trail.child.label !== trail.item.label ? (
+            <>
+              <ChevronRight aria-hidden="true" className="size-3.5" />
+              <span className="font-semibold text-foreground">
+                {trail.child.label}
+              </span>
+            </>
+          ) : null}
         </nav>
       ) : null}
       <div className="min-w-0 flex-1">

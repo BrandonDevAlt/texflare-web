@@ -11,6 +11,12 @@ export const reportsModule: AppModule = {
       label: 'Reportes',
       order: 650,
       group: 'finance',
+      children: [
+        { to: '/reports/sales', label: 'Ventas' },
+        { to: '/reports/profit', label: 'Ganancia' },
+        { to: '/reports/inventory', label: 'Inventario' },
+        { to: '/reports/operations', label: 'Operaciones' },
+      ],
       icon: ChartColumn,
       roles: ['admin'],
     },
