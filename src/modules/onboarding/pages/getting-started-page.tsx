@@ -1,3 +1,4 @@
+import { Skeleton } from '@/shared/ui/skeleton';
 import { Link } from '@tanstack/react-router';
 import {
   ArrowLeft,
@@ -24,9 +25,15 @@ export function GettingStartedPage() {
 
   if (progress.isLoading) {
     return (
-      <p role="status" className="text-sm text-muted-foreground">
-        Cargando tu progreso…
-      </p>
+      <div
+        role="status"
+        aria-label="Cargando tu progreso"
+        className="flex flex-col gap-4"
+      >
+        <Skeleton className="h-10 w-72" />
+        <Skeleton className="h-3 w-full" />
+        <Skeleton className="h-48 w-full" />
+      </div>
     );
   }
 

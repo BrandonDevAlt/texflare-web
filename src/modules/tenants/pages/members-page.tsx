@@ -9,6 +9,7 @@ import { usePageSearch } from '@/shared/router/use-page-search';
 import { PageHeader } from '@/shared/layout/page-header';
 import { Alert } from '@/shared/ui/alert';
 import { Card } from '@/shared/ui/card';
+import { ListSkeleton } from '@/shared/ui/list-state';
 import {
   Table,
   TableBody,
@@ -52,11 +53,7 @@ export function MembersPage() {
       {members.isError ? (
         <Alert tone="error">{describeError(members.error)}</Alert>
       ) : null}
-      {members.isPending ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          Cargando…
-        </p>
-      ) : null}
+      {members.isPending ? <ListSkeleton /> : null}
       {members.data ? (
         <>
           <Card className="overflow-hidden">

@@ -13,6 +13,21 @@ interface ListStateProps {
   children: ReactNode;
 }
 
+/** Placeholder rows for a list that is loading. */
+export function ListSkeleton({ rows = 5 }: { rows?: number }) {
+  return (
+    <div
+      role="status"
+      aria-label="Cargando"
+      className="flex flex-col gap-2 rounded-lg border bg-card p-4"
+    >
+      {Array.from({ length: rows }, (_, index) => (
+        <Skeleton key={index} className="h-10 w-full" />
+      ))}
+    </div>
+  );
+}
+
 /** Loading, error and empty states shared by every list. */
 export function ListState({
   isPending,
@@ -25,17 +40,7 @@ export function ListState({
     return <Alert tone="error">{describeError(error)}</Alert>;
   }
   if (isPending) {
-    return (
-      <div
-        role="status"
-        aria-label="Cargando"
-        className="flex flex-col gap-2 rounded-lg border bg-card p-4"
-      >
-        {Array.from({ length: 5 }, (_, index) => (
-          <Skeleton key={index} className="h-10 w-full" />
-        ))}
-      </div>
-    );
+    return <ListSkeleton />;
   }
   if (isEmpty) {
     return (

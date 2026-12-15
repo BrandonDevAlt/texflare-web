@@ -115,7 +115,7 @@ export function HomePage() {
               <span>
                 {production
                   ? `${production.planned} planificadas · ${production.in_progress} en curso`
-                  : 'Cargando…'}
+                  : 'Planificadas y en curso'}
               </span>
             </KpiCard>
           </StaggerItem>

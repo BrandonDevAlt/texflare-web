@@ -10,6 +10,7 @@ import { Alert } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
 import { Pagination } from '@/shared/ui/pagination';
 import { Card } from '@/shared/ui/card';
+import { ListSkeleton } from '@/shared/ui/list-state';
 import { FormDialog } from '@/shared/ui/form-shell';
 import {
   Table,
@@ -58,11 +59,7 @@ export function BranchesPage() {
       {branches.isError ? (
         <Alert tone="error">{describeError(branches.error)}</Alert>
       ) : null}
-      {branches.isPending ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          Cargando…
-        </p>
-      ) : null}
+      {branches.isPending ? <ListSkeleton /> : null}
       {branches.data ? (
         <>
           <Card className="overflow-hidden">

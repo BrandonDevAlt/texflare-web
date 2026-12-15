@@ -2,6 +2,7 @@ import { useLocation, useNavigate } from '@tanstack/react-router';
 import { Suspense, useEffect, useRef, type ReactNode } from 'react';
 import { useSession } from '../auth/session-context';
 import type { NavItem } from '../router/app-module';
+import { AppSplash } from '../ui/app-splash';
 import { Button } from '../ui/button';
 import { AppShell } from './app-shell';
 
@@ -48,11 +49,7 @@ export function ProtectedLayout({
     );
   }
   if (session.status !== 'authenticated') {
-    return (
-      <p role="status" className="p-6 text-sm text-muted-foreground">
-        Cargando…
-      </p>
-    );
+    return <AppSplash />;
   }
   return <AppShell navItems={navItems} />;
 }

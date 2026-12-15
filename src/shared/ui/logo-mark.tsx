@@ -4,7 +4,14 @@ import { cn } from '../lib/cn';
  * Texflare mark: a "T" sewn in running stitch. Decorative; the name next to
  * it carries the meaning.
  */
-export function LogoMark({ className }: { className?: string }) {
+export function LogoMark({
+  className,
+  animated = false,
+}: {
+  className?: string;
+  /** The stitches run along the T (loading screens). */
+  animated?: boolean;
+}) {
   return (
     <svg
       aria-hidden="true"
@@ -19,7 +26,7 @@ export function LogoMark({ className }: { className?: string }) {
         strokeWidth="3.2"
         strokeLinecap="round"
         strokeDasharray="5 3.4"
-        className="text-flare-foreground"
+        className={cn('text-flare-foreground', animated && 'logo-stitch')}
       />
     </svg>
   );

@@ -5,6 +5,7 @@ import {
   createRouter,
   Outlet,
 } from '@tanstack/react-router';
+import { RoutePending } from './shared/ui/app-splash';
 import { authModule } from './modules/auth';
 import { catalogModule } from './modules/catalog';
 import { customersModule } from './modules/customers';
@@ -68,4 +69,7 @@ const routeTree = rootRoute.addChildren([
   ),
 ]);
 
-export const router = createRouter({ routeTree });
+export const router = createRouter({
+  routeTree,
+  defaultPendingComponent: RoutePending,
+});

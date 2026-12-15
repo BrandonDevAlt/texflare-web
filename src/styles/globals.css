@@ -270,7 +270,67 @@
   }
 }
 
+/* Loading states: stitch running along the logo, wordmark shimmer, route bar. */
+@keyframes logo-stitch {
+  to {
+    stroke-dashoffset: -8.4;
+  }
+}
+@keyframes wordmark-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes fade-in-late {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes route-bar {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(400%);
+  }
+}
+.logo-stitch {
+  animation: logo-stitch 0.7s linear infinite;
+}
+.wordmark-shimmer {
+  background-image: linear-gradient(
+    100deg,
+    var(--foreground) 35%,
+    var(--flare) 50%,
+    var(--foreground) 65%
+  );
+  background-size: 200% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: wordmark-shimmer 2.2s linear infinite;
+}
+/* Appears only if loading takes longer than a blink, so quick loads show nothing. */
+.fade-in-late {
+  opacity: 0;
+  animation: fade-in-late 0.2s ease-out 0.25s forwards;
+}
+.route-bar {
+  animation: route-bar 1.1s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .logo-stitch,
+  .wordmark-shimmer,
+  .route-bar {
+    animation: none !important;
+  }
   * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
