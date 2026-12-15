@@ -1,4 +1,7 @@
-import { LogOut } from 'lucide-react';
+import { useRouterState } from '@tanstack/react-router';
+import { ChevronRight, KeyRound, LogOut } from 'lucide-react';
+import { useState } from 'react';
+import { ChangePasswordDialog } from '../auth/change-password-dialog';
 import { roleLabels } from '../lib/labels';
 import { useSession } from '../auth/session-context';
 import { useSignOut } from '../auth/use-sign-out';
@@ -11,16 +14,24 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu';
+import type { NavItem } from '../router/app-module';
+import { CommandPalette } from './command-palette';
 import { ContextSwitcher } from './context-switcher';
+import { findNavTrail } from './nav-groups';
 import { ThemeToggle } from './theme-toggle';
 
 function initials(email: string): string {
   return email.slice(0, 2).toUpperCase();
 }
 
-export function Topbar() {
+export function Topbar({ items }: { items: readonly NavItem[] }) {
   const session = useSession();
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+  const trail = findNavTrail(items, pathname);
   const { signOut, signOutEverywhere, isPending } = useSignOut();
+  const [changingPassword, setChangingPassword] = useState(false);
   const email = session.user?.email ?? '';
   const role = session.user?.isSuperadmin
     ? 'Superadmin'
@@ -31,19 +42,36 @@ export function Topbar() {
   return (
     <header className="sticky top-0 z-20 flex print:hidden min-h-16 items-center gap-3 border-b bg-card px-4 py-2">
       <SidebarTrigger
-        className="size-11 rounded-[10px] border"
+        className="size-11 rounded-md border"
         aria-label="Alternar menú"
       />
+      {trail ? (
+        <nav
+          aria-label="Ubicación"
+          className="hidden items-center gap-1.5 text-sm text-muted-foreground lg:flex"
+        >
+          {trail.group ? (
+            <>
+              <span>{trail.group}</span>
+              <ChevronRight aria-hidden="true" className="size-3.5" />
+            </>
+          ) : null}
+          <span className="font-semibold text-foreground">
+            {trail.item.label}
+          </span>
+        </nav>
+      ) : null}
       <div className="min-w-0 flex-1">
         <ContextSwitcher />
       </div>
+      <CommandPalette items={items} />
       <ThemeToggle />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button
             type="button"
             aria-label={`Cuenta de ${email}`}
-            className="flex h-11 items-center gap-2 rounded-[10px] border bg-card pr-3 pl-1.5 hover:bg-accent"
+            className="flex h-11 items-center gap-2 rounded-md border bg-card pr-3 pl-1.5 hover:bg-accent"
           >
             <span
               aria-hidden="true"
@@ -64,6 +92,10 @@ export function Topbar() {
             {email}
           </DropdownMenuLabel>
           <DropdownMenuSeparator className="my-1 h-px bg-border" />
+          <DropdownMenuItem onSelect={() => setChangingPassword(true)}>
+            <KeyRound aria-hidden="true" className="size-4" />
+            Cambiar contraseña
+          </DropdownMenuItem>
           <DropdownMenuItem
             disabled={isPending}
             onSelect={() => void signOut()}
@@ -80,6 +112,10 @@ export function Topbar() {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      <ChangePasswordDialog
+        open={changingPassword}
+        onClose={() => setChangingPassword(false)}
+      />
     </header>
   );
 }

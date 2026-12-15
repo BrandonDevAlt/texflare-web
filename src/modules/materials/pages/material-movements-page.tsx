@@ -18,9 +18,10 @@ import {
   useMaterialLabels,
 } from '@/shared/pickers/pickers';
 import { useListSearch } from '@/shared/router/use-list-search';
+import { useModalSearch } from '@/shared/router/use-modal-search';
 import { Alert } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
-import { Card } from '@/shared/ui/card';
+import { FormDialog, useReportDirty } from '@/shared/ui/form-shell';
 import { ListState } from '@/shared/ui/list-state';
 import { MovementsTable } from '@/shared/ui/movements-table';
 import { Pagination } from '@/shared/ui/pagination';
@@ -36,6 +37,7 @@ import {
   type MovementFormValues,
 } from '../forms/material.schema';
 import { movementsSearchSchema } from '../search';
+import { RequiredFields } from '@/shared/forms/required-fields';
 
 function MovementForm({ onDone }: { onDone: () => void }) {
   const record = useRecordMaterialMovement();
@@ -53,6 +55,7 @@ function MovementForm({ onDone }: { onDone: () => void }) {
     },
   });
   const errors = form.formState.errors;
+  useReportDirty(form.formState.isDirty);
 
   const submit = form.handleSubmit(async (values) => {
     setError(undefined);
@@ -87,10 +90,7 @@ function MovementForm({ onDone }: { onDone: () => void }) {
   });
 
   return (
-    <Card className="p-6">
-      <h2 className="mb-4 font-display text-[17px] font-bold">
-        Registrar movimiento
-      </h2>
+    <RequiredFields schema={movementFormSchema}>
       <form onSubmit={submit} noValidate className="grid gap-4 md:grid-cols-2">
         <MaterialSelect
           label="Material"
@@ -143,22 +143,22 @@ function MovementForm({ onDone }: { onDone: () => void }) {
             <Alert tone="error">{error}</Alert>
           </div>
         ) : null}
-        <div className="flex gap-2 md:col-span-2">
-          <Button type="submit" disabled={record.isPending}>
-            Registrar
-          </Button>
+        <div className="flex justify-end gap-2 md:col-span-2">
           <Button type="button" variant="outline" onClick={onDone}>
             Cancelar
           </Button>
+          <Button type="submit" disabled={record.isPending}>
+            Registrar
+          </Button>
         </div>
       </form>
-    </Card>
+    </RequiredFields>
   );
 }
 
 export function MaterialMovementsPage() {
   const { search, setSearch } = useListSearch(movementsSearchSchema);
-  const [recording, setRecording] = useState(false);
+  const modal = useModalSearch();
   const movements = useQuery({
     ...materialMovementsQueryOptions({
       page: search.page,
@@ -184,15 +184,19 @@ export function MaterialMovementsPage() {
         title="Movimientos de materia prima"
         description="Los movimientos no se editan ni se borran: un error se corrige con una reversa."
         actions={
-          recording ? null : (
-            <Button variant="flare" onClick={() => setRecording(true)}>
-              <Plus aria-hidden="true" />
-              Registrar movimiento
-            </Button>
-          )
+          <Button variant="flare" onClick={() => modal.openNew()}>
+            <Plus aria-hidden="true" />
+            Registrar movimiento
+          </Button>
         }
       />
-      {recording ? <MovementForm onDone={() => setRecording(false)} /> : null}
+      <FormDialog
+        open={modal.isCreating}
+        onClose={modal.close}
+        title="Registrar movimiento"
+      >
+        <MovementForm onDone={modal.close} />
+      </FormDialog>
       <div className="max-w-xs">
         <SelectField
           label="Filtrar por tipo"

@@ -10,6 +10,7 @@ export const inventoryModule: AppModule = {
       to: '/inventory',
       label: 'Inventario',
       order: 310,
+      group: 'inventory',
       icon: Package,
       roles: ['admin', 'sales', 'production', 'delivery'],
     },

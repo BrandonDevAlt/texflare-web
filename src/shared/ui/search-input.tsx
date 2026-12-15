@@ -37,7 +37,7 @@ export function SearchInput({
         aria-label={label}
         placeholder={placeholder ?? label}
         onChange={(event) => setDraft(event.target.value)}
-        className="h-11 w-full rounded-[10px] border border-input bg-card pr-3 pl-9 text-sm placeholder:text-muted-foreground"
+        className="h-11 w-full rounded-md border border-input bg-card pr-3 pl-9 text-sm placeholder:text-muted-foreground"
       />
     </div>
   );

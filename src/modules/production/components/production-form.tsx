@@ -10,6 +10,7 @@ import { parseCount } from '@/shared/forms/numbers';
 import { BranchSelect, VariantSelect } from '@/shared/pickers/pickers';
 import { Alert } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
+import { useReportDirty } from '@/shared/ui/form-shell';
 import { Card } from '@/shared/ui/card';
 import { TextAreaField } from '@/shared/ui/textarea-field';
 import { TextField } from '@/shared/ui/text-field';
@@ -18,6 +19,7 @@ import {
   productionFormSchema,
   type ProductionFormValues,
 } from '../forms/production.schema';
+import { RequiredFields } from '@/shared/forms/required-fields';
 
 interface ProductionFormProps {
   order?: ProductionDetail | undefined;
@@ -48,6 +50,7 @@ export function ProductionForm({
   });
   const items = useFieldArray({ control: form.control, name: 'items' });
   const errors = form.formState.errors;
+  useReportDirty(form.formState.isDirty);
 
   const submit = form.handleSubmit(async (values) => {
     setError(undefined);
@@ -79,85 +82,87 @@ export function ProductionForm({
   });
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-6">
-      <Card className="grid gap-4 p-6 md:grid-cols-2">
-        <BranchSelect
-          label="Sede"
-          placeholder="Elige una sede"
-          disabled={order !== undefined}
-          error={errors.branchId?.message}
-          {...form.register('branchId')}
-        />
-        <TextAreaField
-          label="Notas"
-          error={errors.notes?.message}
-          {...form.register('notes')}
-        />
-      </Card>
-      <Card className="flex flex-col gap-4 p-6">
-        <h2 className="font-display text-[17px] font-bold">
-          Prendas a producir
-        </h2>
-        {errors.items?.message ? (
-          <p role="alert" className="text-sm text-danger-soft-fg">
-            {errors.items.message}
-          </p>
-        ) : null}
-        <ul className="flex flex-col gap-4">
-          {items.fields.map((field, index) => (
-            <li
-              key={field.id}
-              className="grid items-end gap-3 md:grid-cols-[1fr_8rem_auto]"
-            >
-              <VariantSelect
-                label={`Variante ${index + 1}`}
-                placeholder="Elige una variante"
-                error={errors.items?.[index]?.variantId?.message}
-                {...form.register(`items.${index}.variantId`)}
-              />
-              <TextField
-                label={`Cantidad ${index + 1}`}
-                inputMode="numeric"
-                error={errors.items?.[index]?.quantity?.message}
-                {...form.register(`items.${index}.quantity`)}
-              />
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                aria-label={`Quitar ítem ${index + 1}`}
-                disabled={items.fields.length === 1}
-                onClick={() => items.remove(index)}
+    <RequiredFields schema={productionFormSchema}>
+      <form onSubmit={submit} noValidate className="flex flex-col gap-6">
+        <Card className="grid gap-4 p-6 md:grid-cols-2">
+          <BranchSelect
+            label="Sede"
+            placeholder="Elige una sede"
+            disabled={order !== undefined}
+            error={errors.branchId?.message}
+            {...form.register('branchId')}
+          />
+          <TextAreaField
+            label="Notas"
+            error={errors.notes?.message}
+            {...form.register('notes')}
+          />
+        </Card>
+        <Card className="flex flex-col gap-4 p-6">
+          <h2 className="font-display text-[17px] font-bold">
+            Prendas a producir
+          </h2>
+          {errors.items?.message ? (
+            <p role="alert" className="text-sm text-danger-soft-fg">
+              {errors.items.message}
+            </p>
+          ) : null}
+          <ul className="flex flex-col gap-4">
+            {items.fields.map((field, index) => (
+              <li
+                key={field.id}
+                className="grid items-end gap-3 md:grid-cols-[1fr_8rem_auto]"
               >
-                <Trash2 aria-hidden="true" />
-              </Button>
-            </li>
-          ))}
-        </ul>
-        <div>
+                <VariantSelect
+                  label={`Variante ${index + 1}`}
+                  placeholder="Elige una variante"
+                  error={errors.items?.[index]?.variantId?.message}
+                  {...form.register(`items.${index}.variantId`)}
+                />
+                <TextField
+                  label={`Cantidad ${index + 1}`}
+                  inputMode="numeric"
+                  error={errors.items?.[index]?.quantity?.message}
+                  {...form.register(`items.${index}.quantity`)}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  aria-label={`Quitar ítem ${index + 1}`}
+                  disabled={items.fields.length === 1}
+                  onClick={() => items.remove(index)}
+                >
+                  <Trash2 aria-hidden="true" />
+                </Button>
+              </li>
+            ))}
+          </ul>
+          <div>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => items.append({ variantId: '', quantity: '1' })}
+            >
+              <Plus aria-hidden="true" />
+              Agregar ítem
+            </Button>
+          </div>
+        </Card>
+        {error ? <Alert tone="error">{error}</Alert> : null}
+        <div className="flex justify-end gap-2">
           <Button
-            type="button"
-            variant="outline"
-            onClick={() => items.append({ variantId: '', quantity: '1' })}
+            type="submit"
+            variant="flare"
+            disabled={create.isPending || update.isPending}
           >
-            <Plus aria-hidden="true" />
-            Agregar ítem
+            {order ? 'Guardar cambios' : 'Crear orden'}
+          </Button>
+          <Button type="button" variant="outline" onClick={onCancel}>
+            Cancelar
           </Button>
         </div>
-      </Card>
-      {error ? <Alert tone="error">{error}</Alert> : null}
-      <div className="flex gap-2">
-        <Button
-          type="submit"
-          variant="flare"
-          disabled={create.isPending || update.isPending}
-        >
-          {order ? 'Guardar cambios' : 'Crear orden'}
-        </Button>
-        <Button type="button" variant="outline" onClick={onCancel}>
-          Cancelar
-        </Button>
-      </div>
-    </form>
+      </form>
+    </RequiredFields>
   );
 }

@@ -1,7 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { Plus } from 'lucide-react';
-import { useState } from 'react';
 import { canAccess } from '@/shared/auth/can';
 import { useSession } from '@/shared/auth/session-context';
 import { PageHeader } from '@/shared/layout/page-header';
@@ -20,14 +19,12 @@ import {
   TableRow,
 } from '@/shared/ui/table';
 import { customersQueryOptions } from '../api/queries';
-import { CustomerForm } from '../components/customer-form';
 import { customersSearchSchema } from '../search';
 
 export function CustomersPage() {
   const { user } = useSession();
   const canManage = canAccess(user, ['admin', 'sales']);
   const { search, setSearch } = useListSearch(customersSearchSchema);
-  const [creating, setCreating] = useState(false);
   const customers = useQuery({
     ...customersQueryOptions({ page: search.page, pageSize: 20, q: search.q }),
     placeholderData: keepPreviousData,
@@ -39,15 +36,16 @@ export function CustomersPage() {
         title="Clientes"
         description="Quién te compra y sus datos de contacto."
         actions={
-          canManage && !creating ? (
-            <Button variant="flare" onClick={() => setCreating(true)}>
-              <Plus aria-hidden="true" />
-              Nuevo cliente
+          canManage ? (
+            <Button variant="flare" asChild>
+              <Link to="/customers/new">
+                <Plus aria-hidden="true" />
+                Nuevo cliente
+              </Link>
             </Button>
           ) : null
         }
       />
-      {creating ? <CustomerForm onDone={() => setCreating(false)} /> : null}
       <SearchInput
         label="Buscar cliente"
         value={search.q}

@@ -8,7 +8,9 @@ import {
   type Ref,
 } from 'react';
 import { cn } from '../lib/cn';
+import { useIsRequired } from '../forms/required-fields';
 import { Label } from './label';
+import { REQUIRED_MARK } from './required-mark';
 import {
   Select,
   SelectContent,
@@ -54,9 +56,11 @@ export function SelectField({
   defaultValue,
   onChange,
   disabled,
+  required,
   ...props
 }: SelectFieldProps) {
   const id = useId();
+  const isRequired = useIsRequired(props.name, required);
   const errorId = `${id}-error`;
   const native = useRef<HTMLSelectElement | null>(null);
   const [shown, setShown] = useState(String(value ?? defaultValue ?? ''));
@@ -89,7 +93,10 @@ export function SelectField({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id} className="text-sm font-medium">
+      <Label
+        htmlFor={id}
+        className={cn('text-sm font-medium', isRequired && REQUIRED_MARK)}
+      >
         {label}
       </Label>
       <Select
@@ -100,9 +107,10 @@ export function SelectField({
         <SelectTrigger
           id={id}
           aria-invalid={error ? true : undefined}
+          aria-required={isRequired ? true : undefined}
           aria-describedby={error ? errorId : undefined}
           className={cn(
-            'h-11 w-full rounded-[10px] bg-card px-3 data-[size=default]:h-11',
+            'h-11 w-full rounded-md bg-card px-3 data-[size=default]:h-11',
             className,
           )}
         >

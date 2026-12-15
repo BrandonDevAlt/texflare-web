@@ -58,6 +58,7 @@ export function materialMovementsQueryOptions(params: {
   page: number;
   pageSize: number;
   direction?: 'in' | 'out' | undefined;
+  materialId?: string | undefined;
 }) {
   return queryOptions({
     queryKey: [...queryKeys.materials, 'movements', params],

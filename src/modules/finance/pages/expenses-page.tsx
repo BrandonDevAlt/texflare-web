@@ -16,6 +16,7 @@ import { useListSearch } from '@/shared/router/use-list-search';
 import { Alert } from '@/shared/ui/alert';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
+import { FormDialog, useReportDirty } from '@/shared/ui/form-shell';
 import { Card } from '@/shared/ui/card';
 import { ListState } from '@/shared/ui/list-state';
 import { Pagination } from '@/shared/ui/pagination';
@@ -36,6 +37,7 @@ import {
   type ExpenseFormValues,
 } from '../expense-form.schema';
 import { expensesSearchSchema } from '../search';
+import { RequiredFields } from '@/shared/forms/required-fields';
 
 function ExpenseForm({ onDone }: { onDone: () => void }) {
   const create = useCreateExpense();
@@ -51,6 +53,7 @@ function ExpenseForm({ onDone }: { onDone: () => void }) {
     },
   });
   const errors = form.formState.errors;
+  useReportDirty(form.formState.isDirty);
 
   const submit = form.handleSubmit(async (values) => {
     setError(undefined);
@@ -82,10 +85,7 @@ function ExpenseForm({ onDone }: { onDone: () => void }) {
   });
 
   return (
-    <Card className="p-6">
-      <h2 className="mb-4 font-display text-[17px] font-bold">
-        Registrar gasto
-      </h2>
+    <RequiredFields schema={expenseFormSchema}>
       <form onSubmit={submit} noValidate className="grid gap-4 md:grid-cols-2">
         <SelectField
           label="Categoría"
@@ -121,16 +121,16 @@ function ExpenseForm({ onDone }: { onDone: () => void }) {
             <Alert tone="error">{error}</Alert>
           </div>
         ) : null}
-        <div className="flex gap-2 md:col-span-2">
-          <Button type="submit" disabled={create.isPending}>
-            Guardar gasto
-          </Button>
+        <div className="flex justify-end gap-2 md:col-span-2">
           <Button type="button" variant="outline" onClick={onDone}>
             Cancelar
           </Button>
+          <Button type="submit" disabled={create.isPending}>
+            Guardar gasto
+          </Button>
         </div>
       </form>
-    </Card>
+    </RequiredFields>
   );
 }
 
@@ -174,17 +174,19 @@ export function ExpensesPage() {
         title="Gastos"
         description="Egresos del negocio. Un gasto anulado no se borra: deja de contar en los reportes."
         actions={
-          <Button
-            variant="flare"
-            onClick={() => setCreating(true)}
-            disabled={creating}
-          >
+          <Button variant="flare" onClick={() => setCreating(true)}>
             <Plus aria-hidden="true" />
             Nuevo gasto
           </Button>
         }
       />
-      {creating ? <ExpenseForm onDone={() => setCreating(false)} /> : null}
+      <FormDialog
+        open={creating}
+        onClose={() => setCreating(false)}
+        title="Nuevo gasto"
+      >
+        <ExpenseForm onDone={() => setCreating(false)} />
+      </FormDialog>
       {error ? <Alert tone="error">{error}</Alert> : null}
       <div className="grid gap-4 md:grid-cols-4">
         <SelectField

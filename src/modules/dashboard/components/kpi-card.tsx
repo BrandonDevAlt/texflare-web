@@ -1,13 +1,14 @@
 import { TrendingDown, TrendingUp, type LucideIcon } from 'lucide-react';
-import { motion } from 'motion/react';
 import type { ReactNode } from 'react';
 import { cn } from '@/shared/lib/cn';
+import { AnimatedNumber } from '@/shared/ui/animated-number';
 import { Badge } from '@/shared/ui/badge';
-import { Card } from '@/shared/ui/card';
 
 interface KpiCardProps {
   label: string;
   value: string;
+  /** When present the value counts up instead of showing `value`. */
+  animated?: { value: number; format: (current: number) => string };
   icon: LucideIcon;
   /** Context line under the value. */
   children?: ReactNode;
@@ -51,6 +52,7 @@ export function Sparkline({ points }: { points: readonly number[] }) {
 export function KpiCard({
   label,
   value,
+  animated,
   icon: Icon,
   children,
   featured = false,
@@ -58,13 +60,10 @@ export function KpiCard({
   sparkline,
 }: KpiCardProps) {
   return (
-    <motion.div
-      whileHover={{ y: -3 }}
-      transition={{ type: 'spring', stiffness: 400, damping: 28 }}
-    >
-      <Card
+    <div>
+      <div
         className={cn(
-          'flex flex-col gap-3 px-6 py-5 transition-shadow hover:shadow-md',
+          'flex flex-col gap-3 rounded-xl border bg-card px-6 py-5 text-card-foreground ink-hover',
           featured &&
             'border-primary/40 bg-primary text-primary-foreground dark:bg-secondary dark:text-secondary-foreground',
         )}
@@ -74,7 +73,7 @@ export function KpiCard({
           <span
             aria-hidden="true"
             className={cn(
-              'grid size-[34px] place-items-center rounded-[10px]',
+              'grid size-[34px] place-items-center rounded-md',
               iconClassName ?? 'bg-secondary text-primary',
               featured && 'bg-white/15 text-current',
             )}
@@ -83,7 +82,11 @@ export function KpiCard({
           </span>
         </div>
         <p className="font-display text-[34px] leading-[38px] font-extrabold tabular-nums">
-          {value}
+          {animated ? (
+            <AnimatedNumber value={animated.value} format={animated.format} />
+          ) : (
+            value
+          )}
         </p>
         <div className="flex items-end justify-between gap-2 text-xs">
           <div
@@ -96,8 +99,8 @@ export function KpiCard({
           </div>
           {sparkline ? <Sparkline points={sparkline} /> : null}
         </div>
-      </Card>
-    </motion.div>
+      </div>
+    </div>
   );
 }
 

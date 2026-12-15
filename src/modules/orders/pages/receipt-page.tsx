@@ -36,7 +36,7 @@ export function ReceiptPage() {
         emptyText=""
       >
         {receipt.data ? (
-          <article className="rounded-xl border bg-card p-8 print:rounded-none print:border-0 print:p-0">
+          <article className="rounded-lg border bg-card p-8 print:rounded-none print:border-0 print:p-0">
             <header className="flex flex-wrap items-start justify-between gap-2 border-b pb-4">
               <div>
                 <h1 className="font-display text-2xl font-extrabold">

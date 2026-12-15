@@ -10,6 +10,7 @@ export const materialsModule: AppModule = {
       to: '/materials',
       label: 'Materia prima',
       order: 200,
+      group: 'inventory',
       icon: Layers,
       roles: ['admin', 'production'],
     },

@@ -10,6 +10,7 @@ export const deliveriesModule: AppModule = {
       to: '/deliveries',
       label: 'Distribución',
       order: 420,
+      group: 'sales',
       icon: Truck,
       roles: ['admin', 'sales', 'delivery'],
     },

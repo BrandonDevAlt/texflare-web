@@ -1,7 +1,8 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
-@import '@fontsource-variable/inter';
-@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/instrument-sans';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/jetbrains-mono';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -11,27 +12,27 @@
  */
 :root {
   /* surfaces */
-  --background: #f1f5f9;
-  --foreground: #0f172a;
-  --card: #ffffff;
-  --card-foreground: #0f172a;
-  --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --muted: #f8fafc;
-  --muted-foreground: #475569;
-  --border: #e2e8f0;
-  --input: #cbd5e1;
-  --ring: #1e3a8a;
+  --background: #f4efe6;
+  --foreground: #1c1917;
+  --card: #fffcf7;
+  --card-foreground: #1c1917;
+  --popover: #fffcf7;
+  --popover-foreground: #1c1917;
+  --muted: #ece6da;
+  --muted-foreground: #57534e;
+  --border: #ddd5c5;
+  --input: #9a8f7a;
+  --ring: #1f3a6e;
 
   /* brand */
-  --primary: #1e3a8a;
+  --primary: #1f3a6e;
   --primary-foreground: #ffffff;
-  --secondary: #eff0ff;
-  --secondary-foreground: #05297a;
-  --accent: #f1f5f9;
-  --accent-foreground: #0f172a;
+  --secondary: #e4ebf7;
+  --secondary-foreground: #14284f;
+  --accent: #ece6da;
+  --accent-foreground: #1c1917;
   --flare: #f97316;
-  --flare-foreground: #0f172a;
+  --flare-foreground: #1c1917;
   --destructive: #b91a24;
   --destructive-foreground: #ffffff;
 
@@ -61,8 +62,8 @@
   --stage-empaque: #10b981;
 
   /* sidebar */
-  --sidebar: #172554;
-  --sidebar-foreground: #cbd5e1;
+  --sidebar: #17233b;
+  --sidebar-foreground: #cdd3de;
   --sidebar-primary: #fdba74;
   --sidebar-primary-foreground: #172554;
   --sidebar-accent: rgba(255, 255, 255, 0.14);
@@ -77,30 +78,32 @@
   --chart-4: #8b5cf6;
   --chart-5: #f59e0b;
 
-  --radius: 0.75rem;
+  --radius: 0.625rem;
+  /* hard offset used instead of blurred shadows (printed / stitched look) */
+  --ink-shadow: #1c1917;
 }
 
 .dark {
-  --background: #0b1120;
-  --foreground: #f8fafc;
-  --card: #0f172a;
-  --card-foreground: #f8fafc;
-  --popover: #0f172a;
-  --popover-foreground: #f8fafc;
-  --muted: #1e293b;
-  --muted-foreground: #94a3b8;
-  --border: #1e293b;
-  --input: #334155;
-  --ring: #93c5fd;
+  --background: #14110e;
+  --foreground: #f4efe6;
+  --card: #1c1814;
+  --card-foreground: #f4efe6;
+  --popover: #1c1814;
+  --popover-foreground: #f4efe6;
+  --muted: #26211b;
+  --muted-foreground: #a89f90;
+  --border: #332d25;
+  --input: #5a5144;
+  --ring: #9db8e8;
 
-  --primary: #93c5fd;
-  --primary-foreground: #0b1120;
-  --secondary: #172554;
-  --secondary-foreground: #bfdbfe;
-  --accent: #1e293b;
-  --accent-foreground: #f8fafc;
+  --primary: #9db8e8;
+  --primary-foreground: #14110e;
+  --secondary: #1c2a48;
+  --secondary-foreground: #cddcf5;
+  --accent: #26211b;
+  --accent-foreground: #f4efe6;
   --flare: #fb923c;
-  --flare-foreground: #0b1120;
+  --flare-foreground: #14110e;
   --destructive: #f87171;
   --destructive-foreground: #0b1120;
 
@@ -127,13 +130,13 @@
   --stage-calidad-fg: #99f6e4;
   --stage-empaque: #34d399;
 
-  --sidebar: #0f172a;
+  --sidebar: #100e0b;
   --sidebar-foreground: #cbd5e1;
   --sidebar-primary: #fdba74;
-  --sidebar-primary-foreground: #0b1120;
-  --sidebar-accent: #1e293b;
-  --sidebar-accent-foreground: #f8fafc;
-  --sidebar-border: #1e293b;
+  --sidebar-primary-foreground: #100e0b;
+  --sidebar-accent: #26211b;
+  --sidebar-accent-foreground: #f4efe6;
+  --sidebar-border: #26211b;
   --sidebar-ring: #93c5fd;
 
   --chart-1: #93c5fd;
@@ -141,6 +144,7 @@
   --chart-3: #34d399;
   --chart-4: #a78bfa;
   --chart-5: #fbbf24;
+  --ink-shadow: #f4efe6;
 }
 
 @theme inline {
@@ -203,8 +207,47 @@
   --radius-md: calc(var(--radius) - 4px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --font-sans: 'Inter Variable', system-ui, sans-serif;
-  --font-display: 'Plus Jakarta Sans Variable', 'Inter Variable', sans-serif;
+  --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
+  --font-display:
+    'Bricolage Grotesque Variable', 'Instrument Sans Variable', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+}
+
+/* Textile motifs: tokens only, no raw colors. */
+@utility weave {
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      color-mix(in srgb, currentColor 7%, transparent) 0 1px,
+      transparent 1px 7px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, currentColor 7%, transparent) 0 1px,
+      transparent 1px 7px
+    );
+}
+
+/** Stitched seam: dashed hairline, like a topstitch. */
+@utility stitch-b {
+  background-image: linear-gradient(
+    to right,
+    var(--border) 0 6px,
+    transparent 6px 10px
+  );
+  background-size: 10px 1px;
+  background-repeat: repeat-x;
+  background-position: bottom;
+}
+
+@utility ink-hover {
+  transition:
+    transform 120ms ease-out,
+    box-shadow 120ms ease-out;
+  &:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 3px 3px 0 0 var(--ink-shadow);
+  }
 }
 
 @layer base {
@@ -217,6 +260,13 @@
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--flare) 35%, transparent);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--input) transparent;
   }
 }
 

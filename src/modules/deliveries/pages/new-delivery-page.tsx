@@ -1,39 +1,40 @@
-import { Link, useNavigate, useSearch } from '@tanstack/react-router';
-import { ArrowLeft } from 'lucide-react';
-import { PageHeader } from '@/shared/layout/page-header';
+import { useNavigate, useSearch } from '@tanstack/react-router';
+import { RecordView, useRecordEditor } from '@/shared/layout/record-view';
+import { FormStatusProvider } from '@/shared/ui/form-status';
 import { DeliveryForm } from '../components/delivery-form';
 import { newDeliverySearchSchema } from '../search';
+
+const LIST = { to: '/deliveries', search: { page: 1 } };
 
 export function NewDeliveryPage() {
   const navigate = useNavigate();
   const search = newDeliverySearchSchema.parse(useSearch({ strict: false }));
-  const back = () =>
-    void navigate({ to: '/deliveries', search: { page: 1 } as never });
+  const editor = useRecordEditor();
+
   return (
-    <section className="flex max-w-3xl flex-col gap-6">
-      <Link
-        to="/deliveries"
-        search={{ page: 1 } as never}
-        className="flex items-center gap-1 text-sm text-primary hover:underline"
-      >
-        <ArrowLeft aria-hidden="true" className="size-4" />
-        Entregas
-      </Link>
-      <PageHeader
-        title="Nueva entrega"
-        description="Una sola entrega activa por pedido."
-      />
-      <DeliveryForm
-        defaultOrderId={search.orderId}
-        onCancel={back}
-        onDone={(id) =>
-          void navigate(
-            id
-              ? { to: '/deliveries/$id', params: { id } as never }
-              : { to: '/deliveries', search: { page: 1 } as never },
-          )
-        }
-      />
-    </section>
+    <RecordView
+      bare
+      breadcrumb={[{ label: 'Distribución', ...LIST }, { label: 'Nueva' }]}
+      title="Nueva entrega"
+      subtitle="Una sola entrega activa por pedido."
+    >
+      {editor.guard}
+      <FormStatusProvider {...editor.status}>
+        <DeliveryForm
+          defaultOrderId={search.orderId}
+          onCancel={() =>
+            void navigate({ ...LIST, search: LIST.search as never })
+          }
+          onDone={(id) => {
+            editor.allowLeave();
+            void navigate(
+              id
+                ? { to: '/deliveries/$id', params: { id } as never }
+                : { ...LIST, search: LIST.search as never },
+            );
+          }}
+        />
+      </FormStatusProvider>
+    </RecordView>
   );
 }

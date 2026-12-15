@@ -10,6 +10,7 @@ export const productionModule: AppModule = {
       to: '/production-orders',
       label: 'Producción',
       order: 250,
+      group: 'production',
       icon: Factory,
       roles: ['admin', 'production', 'sales'],
     },

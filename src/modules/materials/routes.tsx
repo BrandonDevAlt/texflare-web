@@ -31,6 +31,14 @@ export function createMaterialsRoutes(parent: AnyRoute): AnyRoute[] {
     }),
     createRoute({
       getParentRoute: () => parent,
+      path: '/materials/new',
+      component: lazyRouteComponent(
+        () => import('./pages/material-new-page'),
+        'MaterialNewPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => parent,
       path: '/materials/$id',
       component: lazyRouteComponent(
         () => import('./pages/material-detail-page'),

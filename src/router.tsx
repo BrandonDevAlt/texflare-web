@@ -1,3 +1,4 @@
+import { lazy } from 'react';
 import {
   createRootRoute,
   createRoute,
@@ -12,6 +13,7 @@ import { deliveriesModule } from './modules/deliveries';
 import { financeModule } from './modules/finance';
 import { inventoryModule } from './modules/inventory';
 import { materialsModule } from './modules/materials';
+import { onboardingModule } from './modules/onboarding';
 import { ordersModule } from './modules/orders';
 import { productionModule } from './modules/production';
 import { reportsModule } from './modules/reports';
@@ -24,6 +26,7 @@ import type { AppModule } from './shared/router/app-module';
 const modules: readonly AppModule[] = [
   authModule,
   dashboardModule,
+  onboardingModule,
   materialsModule,
   productionModule,
   catalogModule,
@@ -37,6 +40,13 @@ const modules: readonly AppModule[] = [
   tenantsModule,
 ];
 
+/** Visitors who open `/` see the landing page; signed-in users get the dashboard. */
+const LandingPage = lazy(() =>
+  import('./modules/landing/pages/landing-page').then((module) => ({
+    default: module.LandingPage,
+  })),
+);
+
 const navItems = modules.flatMap((module) => module.navItems ?? []);
 
 const rootRoute = createRootRoute({ component: Outlet });
@@ -44,7 +54,9 @@ const rootRoute = createRootRoute({ component: Outlet });
 const protectedRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: 'protected',
-  component: () => <ProtectedLayout navItems={navItems} />,
+  component: () => (
+    <ProtectedLayout navItems={navItems} publicHome={<LandingPage />} />
+  ),
 });
 
 const routeTree = rootRoute.addChildren([

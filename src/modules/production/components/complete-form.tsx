@@ -13,6 +13,7 @@ import {
   completeFormSchema,
   type CompleteFormValues,
 } from '../forms/production.schema';
+import { RequiredFields } from '@/shared/forms/required-fields';
 
 /** Reports what was produced and what came out defective, per item. */
 export function CompleteForm({
@@ -75,39 +76,41 @@ export function CompleteForm({
       <p className="mb-4 text-sm text-muted-foreground">
         Solo lo producido entra al inventario.
       </p>
-      <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-        {fields.fields.map((field, index) => {
-          const item = order.items[index];
-          return (
-            <fieldset key={field.id} className="grid gap-3 md:grid-cols-3">
-              <legend className="mb-2 text-sm font-semibold">
-                {item?.description} (planificadas {item?.quantityPlanned})
-              </legend>
-              <TextField
-                label={`Producidas ${index + 1}`}
-                inputMode="numeric"
-                error={errors.items?.[index]?.produced?.message}
-                {...form.register(`items.${index}.produced`)}
-              />
-              <TextField
-                label={`Defectuosas ${index + 1}`}
-                inputMode="numeric"
-                error={errors.items?.[index]?.defective?.message}
-                {...form.register(`items.${index}.defective`)}
-              />
-            </fieldset>
-          );
-        })}
-        {error ? <Alert tone="error">{error}</Alert> : null}
-        <div className="flex gap-2">
-          <Button type="submit" disabled={complete.isPending}>
-            Completar
-          </Button>
-          <Button type="button" variant="outline" onClick={onDone}>
-            Cancelar
-          </Button>
-        </div>
-      </form>
+      <RequiredFields schema={completeFormSchema}>
+        <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+          {fields.fields.map((field, index) => {
+            const item = order.items[index];
+            return (
+              <fieldset key={field.id} className="grid gap-3 md:grid-cols-3">
+                <legend className="mb-2 text-sm font-semibold">
+                  {item?.description} (planificadas {item?.quantityPlanned})
+                </legend>
+                <TextField
+                  label={`Producidas ${index + 1}`}
+                  inputMode="numeric"
+                  error={errors.items?.[index]?.produced?.message}
+                  {...form.register(`items.${index}.produced`)}
+                />
+                <TextField
+                  label={`Defectuosas ${index + 1}`}
+                  inputMode="numeric"
+                  error={errors.items?.[index]?.defective?.message}
+                  {...form.register(`items.${index}.defective`)}
+                />
+              </fieldset>
+            );
+          })}
+          {error ? <Alert tone="error">{error}</Alert> : null}
+          <div className="flex gap-2">
+            <Button type="submit" disabled={complete.isPending}>
+              Completar
+            </Button>
+            <Button type="button" variant="outline" onClick={onDone}>
+              Cancelar
+            </Button>
+          </div>
+        </form>
+      </RequiredFields>
     </Card>
   );
 }

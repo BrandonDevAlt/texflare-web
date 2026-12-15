@@ -12,6 +12,7 @@ import {
   forgotPasswordFormSchema,
   type ForgotPasswordFormValues,
 } from '../forms/forgot-password.schema';
+import { RequiredFields } from '@/shared/forms/required-fields';
 
 export function ForgotPasswordPage() {
   const forgot = useAuthControllerForgotPassword();
@@ -40,19 +41,21 @@ export function ForgotPasswordPage() {
           contraseña nueva.
         </Alert>
       ) : (
-        <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-          <TextField
-            label="Correo"
-            type="email"
-            autoComplete="username"
-            error={form.formState.errors.email?.message}
-            {...form.register('email')}
-          />
-          {formError ? <Alert tone="error">{formError}</Alert> : null}
-          <Button type="submit" disabled={forgot.isPending}>
-            Enviar enlace
-          </Button>
-        </form>
+        <RequiredFields schema={forgotPasswordFormSchema}>
+          <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+            <TextField
+              label="Correo"
+              type="email"
+              autoComplete="username"
+              error={form.formState.errors.email?.message}
+              {...form.register('email')}
+            />
+            {formError ? <Alert tone="error">{formError}</Alert> : null}
+            <Button type="submit" disabled={forgot.isPending}>
+              Enviar enlace
+            </Button>
+          </form>
+        </RequiredFields>
       )}
       <Link to="/sign-in" className="text-sm">
         Volver a iniciar sesión

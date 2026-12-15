@@ -15,6 +15,7 @@ import {
   signInFormSchema,
   type SignInFormValues,
 } from '../forms/sign-in.schema';
+import { RequiredFields } from '@/shared/forms/required-fields';
 
 export function SignInPage() {
   const queryClient = useQueryClient();
@@ -44,26 +45,28 @@ export function SignInPage() {
 
   return (
     <AuthLayout title="Iniciar sesión" redirectIfSignedIn>
-      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-        <TextField
-          label="Correo"
-          type="email"
-          autoComplete="username"
-          error={form.formState.errors.email?.message}
-          {...form.register('email')}
-        />
-        <TextField
-          label="Contraseña"
-          type="password"
-          autoComplete="current-password"
-          error={form.formState.errors.password?.message}
-          {...form.register('password')}
-        />
-        {formError ? <Alert tone="error">{formError}</Alert> : null}
-        <Button type="submit" disabled={signIn.isPending}>
-          Iniciar sesión
-        </Button>
-      </form>
+      <RequiredFields schema={signInFormSchema}>
+        <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+          <TextField
+            label="Correo"
+            type="email"
+            autoComplete="username"
+            error={form.formState.errors.email?.message}
+            {...form.register('email')}
+          />
+          <TextField
+            label="Contraseña"
+            type="password"
+            autoComplete="current-password"
+            error={form.formState.errors.password?.message}
+            {...form.register('password')}
+          />
+          {formError ? <Alert tone="error">{formError}</Alert> : null}
+          <Button type="submit" disabled={signIn.isPending}>
+            Iniciar sesión
+          </Button>
+        </form>
+      </RequiredFields>
       <p className="flex flex-col gap-1 text-sm">
         <Link to="/forgot-password">¿Olvidaste tu contraseña?</Link>
         <Link to="/sign-up">Crear una cuenta y registrar mi negocio</Link>

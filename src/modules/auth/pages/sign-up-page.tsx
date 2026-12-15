@@ -13,6 +13,7 @@ import {
   signUpFormSchema,
   type SignUpFormValues,
 } from '../forms/sign-up.schema';
+import { RequiredFields } from '@/shared/forms/required-fields';
 
 const fields = [
   'email',
@@ -67,41 +68,43 @@ export function SignUpPage() {
 
   return (
     <AuthLayout title="Registra tu negocio" redirectIfSignedIn>
-      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-        <TextField
-          label="Correo"
-          type="email"
-          autoComplete="username"
-          error={errors.email?.message}
-          {...form.register('email')}
-        />
-        <TextField
-          label="Contraseña (mínimo 12 caracteres)"
-          type="password"
-          autoComplete="new-password"
-          error={errors.password?.message}
-          {...form.register('password')}
-        />
-        <TextField
-          label="Nombre del negocio"
-          error={errors.businessName?.message}
-          {...form.register('businessName')}
-        />
-        <TextField
-          label="Nombre de la primera sede"
-          error={errors.branchName?.message}
-          {...form.register('branchName')}
-        />
-        <TextField
-          label="Dirección de la sede (opcional)"
-          error={errors.branchAddress?.message}
-          {...form.register('branchAddress')}
-        />
-        {formError ? <Alert tone="error">{formError}</Alert> : null}
-        <Button type="submit" disabled={signUp.isPending}>
-          Crear cuenta
-        </Button>
-      </form>
+      <RequiredFields schema={signUpFormSchema}>
+        <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+          <TextField
+            label="Correo"
+            type="email"
+            autoComplete="username"
+            error={errors.email?.message}
+            {...form.register('email')}
+          />
+          <TextField
+            label="Contraseña (mínimo 12 caracteres)"
+            type="password"
+            autoComplete="new-password"
+            error={errors.password?.message}
+            {...form.register('password')}
+          />
+          <TextField
+            label="Nombre del negocio"
+            error={errors.businessName?.message}
+            {...form.register('businessName')}
+          />
+          <TextField
+            label="Nombre de la primera sede"
+            error={errors.branchName?.message}
+            {...form.register('branchName')}
+          />
+          <TextField
+            label="Dirección de la sede (opcional)"
+            error={errors.branchAddress?.message}
+            {...form.register('branchAddress')}
+          />
+          {formError ? <Alert tone="error">{formError}</Alert> : null}
+          <Button type="submit" disabled={signUp.isPending}>
+            Crear cuenta
+          </Button>
+        </form>
+      </RequiredFields>
       <Link to="/sign-in" className="text-sm">
         Ya tengo una cuenta
       </Link>

@@ -10,6 +10,7 @@ export const financeModule: AppModule = {
       to: '/expenses',
       label: 'Gastos',
       order: 600,
+      group: 'finance',
       icon: Wallet,
       roles: ['admin'],
     },

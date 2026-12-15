@@ -20,6 +20,7 @@ import {
   type ExchangeFormValues,
   type PaymentFormValues,
 } from '../forms/order.schema';
+import { RequiredFields } from '@/shared/forms/required-fields';
 
 export function PaymentForm({
   order,
@@ -77,40 +78,46 @@ export function PaymentForm({
       <h2 className="mb-4 font-display text-[17px] font-bold">
         Registrar pago
       </h2>
-      <form onSubmit={submit} noValidate className="grid gap-4 md:grid-cols-3">
-        <TextField
-          label="Importe (USD)"
-          inputMode="decimal"
-          error={errors.amount?.message}
-          {...form.register('amount')}
-        />
-        <SelectField
-          label="Método"
-          options={paymentMethods.map((value) => ({
-            value,
-            label: paymentMethodLabels[value],
-          }))}
-          {...form.register('method')}
-        />
-        <TextField
-          label="Referencia (opcional)"
-          error={errors.reference?.message}
-          {...form.register('reference')}
-        />
-        {error ? (
-          <div className="md:col-span-3">
-            <Alert tone="error">{error}</Alert>
+      <RequiredFields schema={paymentFormSchema}>
+        <form
+          onSubmit={submit}
+          noValidate
+          className="grid gap-4 md:grid-cols-3"
+        >
+          <TextField
+            label="Importe (USD)"
+            inputMode="decimal"
+            error={errors.amount?.message}
+            {...form.register('amount')}
+          />
+          <SelectField
+            label="Método"
+            options={paymentMethods.map((value) => ({
+              value,
+              label: paymentMethodLabels[value],
+            }))}
+            {...form.register('method')}
+          />
+          <TextField
+            label="Referencia (opcional)"
+            error={errors.reference?.message}
+            {...form.register('reference')}
+          />
+          {error ? (
+            <div className="md:col-span-3">
+              <Alert tone="error">{error}</Alert>
+            </div>
+          ) : null}
+          <div className="flex gap-2 md:col-span-3">
+            <Button type="submit" disabled={pay.isPending}>
+              Registrar pago
+            </Button>
+            <Button type="button" variant="outline" onClick={onDone}>
+              Cancelar
+            </Button>
           </div>
-        ) : null}
-        <div className="flex gap-2 md:col-span-3">
-          <Button type="submit" disabled={pay.isPending}>
-            Registrar pago
-          </Button>
-          <Button type="button" variant="outline" onClick={onDone}>
-            Cancelar
-          </Button>
-        </div>
-      </form>
+        </form>
+      </RequiredFields>
     </Card>
   );
 }
@@ -168,48 +175,54 @@ export function ExchangeForm({
         Es un cambio de prenda, no una devolución de dinero. El precio debe
         coincidir.
       </p>
-      <form onSubmit={submit} noValidate className="grid gap-4 md:grid-cols-2">
-        <SelectField
-          label="Ítem vendido"
-          placeholder="Elige el ítem"
-          options={order.items.map((item) => ({
-            value: item.id,
-            label: `${item.description} (vendidos ${item.quantity}, cambiados ${item.exchangedQuantity})`,
-          }))}
-          error={errors.orderItemId?.message}
-          {...form.register('orderItemId')}
-        />
-        <VariantSelect
-          label="Variante nueva"
-          placeholder="Elige la variante"
-          error={errors.newVariantId?.message}
-          {...form.register('newVariantId')}
-        />
-        <TextField
-          label="Cantidad"
-          inputMode="numeric"
-          error={errors.quantity?.message}
-          {...form.register('quantity')}
-        />
-        <TextField
-          label="Nota (opcional)"
-          error={errors.note?.message}
-          {...form.register('note')}
-        />
-        {error ? (
-          <div className="md:col-span-2">
-            <Alert tone="error">{error}</Alert>
+      <RequiredFields schema={exchangeFormSchema}>
+        <form
+          onSubmit={submit}
+          noValidate
+          className="grid gap-4 md:grid-cols-2"
+        >
+          <SelectField
+            label="Ítem vendido"
+            placeholder="Elige el ítem"
+            options={order.items.map((item) => ({
+              value: item.id,
+              label: `${item.description} (vendidos ${item.quantity}, cambiados ${item.exchangedQuantity})`,
+            }))}
+            error={errors.orderItemId?.message}
+            {...form.register('orderItemId')}
+          />
+          <VariantSelect
+            label="Variante nueva"
+            placeholder="Elige la variante"
+            error={errors.newVariantId?.message}
+            {...form.register('newVariantId')}
+          />
+          <TextField
+            label="Cantidad"
+            inputMode="numeric"
+            error={errors.quantity?.message}
+            {...form.register('quantity')}
+          />
+          <TextField
+            label="Nota (opcional)"
+            error={errors.note?.message}
+            {...form.register('note')}
+          />
+          {error ? (
+            <div className="md:col-span-2">
+              <Alert tone="error">{error}</Alert>
+            </div>
+          ) : null}
+          <div className="flex gap-2 md:col-span-2">
+            <Button type="submit" disabled={exchange.isPending}>
+              Registrar cambio
+            </Button>
+            <Button type="button" variant="outline" onClick={onDone}>
+              Cancelar
+            </Button>
           </div>
-        ) : null}
-        <div className="flex gap-2 md:col-span-2">
-          <Button type="submit" disabled={exchange.isPending}>
-            Registrar cambio
-          </Button>
-          <Button type="button" variant="outline" onClick={onDone}>
-            Cancelar
-          </Button>
-        </div>
-      </form>
+        </form>
+      </RequiredFields>
     </Card>
   );
 }

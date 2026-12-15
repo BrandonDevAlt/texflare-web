@@ -17,12 +17,14 @@ import {
 } from '@/shared/pickers/pickers';
 import { Alert } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
+import { useReportDirty } from '@/shared/ui/form-shell';
 import { Card } from '@/shared/ui/card';
 import { TextAreaField } from '@/shared/ui/textarea-field';
 import { TextField } from '@/shared/ui/text-field';
 import { useCreateOrder, useUpdateOrder } from '../api/mutations';
 import { previewTotals } from '../forms/order-totals';
 import { orderFormSchema, type OrderFormValues } from '../forms/order.schema';
+import { RequiredFields } from '@/shared/forms/required-fields';
 
 interface OrderFormProps {
   /** A draft being edited; omit it to create a new order. */
@@ -62,6 +64,7 @@ export function OrderForm({
   const items = useFieldArray({ control: form.control, name: 'items' });
   const watched = useWatch({ control: form.control });
   const errors = form.formState.errors;
+  useReportDirty(form.formState.isDirty);
 
   const prices = new Map(
     (variants.data?.data ?? []).map((variant) => [
@@ -126,110 +129,112 @@ export function OrderForm({
   });
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-6">
-      <Card className="grid gap-4 p-6 md:grid-cols-2">
-        <BranchSelect
-          label="Sede"
-          placeholder="Elige una sede"
-          error={errors.branchId?.message}
-          {...form.register('branchId')}
-        />
-        <CustomerSelect
-          label="Cliente (opcional)"
-          placeholder="Sin cliente"
-          {...form.register('customerId')}
-        />
-        <TextField
-          label="Descuento (USD)"
-          inputMode="decimal"
-          error={errors.discount?.message}
-          {...form.register('discount')}
-        />
-        <TextAreaField
-          label="Notas"
-          error={errors.notes?.message}
-          {...form.register('notes')}
-        />
-      </Card>
-      <Card className="flex flex-col gap-4 p-6">
-        <h2 className="font-display text-[17px] font-bold">Ítems</h2>
-        {errors.items?.message ? (
-          <p role="alert" className="text-sm text-danger-soft-fg">
-            {errors.items.message}
-          </p>
-        ) : null}
-        <ul className="flex flex-col gap-4">
-          {items.fields.map((field, index) => (
-            <li
-              key={field.id}
-              className="grid items-end gap-3 md:grid-cols-[1fr_8rem_auto]"
-            >
-              <VariantSelect
-                label={`Variante ${index + 1}`}
-                placeholder="Elige una variante"
-                error={errors.items?.[index]?.variantId?.message}
-                {...form.register(`items.${index}.variantId`)}
-              />
-              <TextField
-                label={`Cantidad ${index + 1}`}
-                inputMode="numeric"
-                error={errors.items?.[index]?.quantity?.message}
-                {...form.register(`items.${index}.quantity`)}
-              />
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                aria-label={`Quitar ítem ${index + 1}`}
-                disabled={items.fields.length === 1}
-                onClick={() => items.remove(index)}
+    <RequiredFields schema={orderFormSchema}>
+      <form onSubmit={submit} noValidate className="flex flex-col gap-6">
+        <Card className="grid gap-4 p-6 md:grid-cols-2">
+          <BranchSelect
+            label="Sede"
+            placeholder="Elige una sede"
+            error={errors.branchId?.message}
+            {...form.register('branchId')}
+          />
+          <CustomerSelect
+            label="Cliente (opcional)"
+            placeholder="Sin cliente"
+            {...form.register('customerId')}
+          />
+          <TextField
+            label="Descuento (USD)"
+            inputMode="decimal"
+            error={errors.discount?.message}
+            {...form.register('discount')}
+          />
+          <TextAreaField
+            label="Notas"
+            error={errors.notes?.message}
+            {...form.register('notes')}
+          />
+        </Card>
+        <Card className="flex flex-col gap-4 p-6">
+          <h2 className="font-display text-[17px] font-bold">Ítems</h2>
+          {errors.items?.message ? (
+            <p role="alert" className="text-sm text-danger-soft-fg">
+              {errors.items.message}
+            </p>
+          ) : null}
+          <ul className="flex flex-col gap-4">
+            {items.fields.map((field, index) => (
+              <li
+                key={field.id}
+                className="grid items-end gap-3 md:grid-cols-[1fr_8rem_auto]"
               >
-                <Trash2 aria-hidden="true" />
-              </Button>
-            </li>
-          ))}
-        </ul>
-        <div>
+                <VariantSelect
+                  label={`Variante ${index + 1}`}
+                  placeholder="Elige una variante"
+                  error={errors.items?.[index]?.variantId?.message}
+                  {...form.register(`items.${index}.variantId`)}
+                />
+                <TextField
+                  label={`Cantidad ${index + 1}`}
+                  inputMode="numeric"
+                  error={errors.items?.[index]?.quantity?.message}
+                  {...form.register(`items.${index}.quantity`)}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  aria-label={`Quitar ítem ${index + 1}`}
+                  disabled={items.fields.length === 1}
+                  onClick={() => items.remove(index)}
+                >
+                  <Trash2 aria-hidden="true" />
+                </Button>
+              </li>
+            ))}
+          </ul>
+          <div>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => items.append({ variantId: '', quantity: '1' })}
+            >
+              <Plus aria-hidden="true" />
+              Agregar ítem
+            </Button>
+          </div>
+          <dl className="ml-auto grid w-full max-w-xs grid-cols-2 gap-1 border-t pt-4 text-sm">
+            <dt className="text-muted-foreground">Subtotal</dt>
+            <dd className="text-right tabular-nums">
+              {formatCents(preview.subtotalCents)}
+            </dd>
+            <dt className="text-muted-foreground">Descuento</dt>
+            <dd className="text-right tabular-nums">
+              −{formatCents(preview.discountCents)}
+            </dd>
+            <dt className="font-bold">Total estimado</dt>
+            <dd className="text-right font-display text-lg font-extrabold tabular-nums">
+              {formatCents(preview.totalCents)}
+            </dd>
+          </dl>
+          <p className="text-xs text-muted-foreground">
+            Los valores oficiales los calcula el sistema al guardar.
+          </p>
+        </Card>
+        {error ? <Alert tone="error">{error}</Alert> : null}
+        <div className="flex justify-end gap-2">
           <Button
-            type="button"
-            variant="outline"
-            onClick={() => items.append({ variantId: '', quantity: '1' })}
+            type="submit"
+            variant="flare"
+            disabled={create.isPending || update.isPending}
           >
-            <Plus aria-hidden="true" />
-            Agregar ítem
+            {order ? 'Guardar cambios' : 'Crear pedido'}
+          </Button>
+          <Button type="button" variant="outline" onClick={onCancel}>
+            Cancelar
           </Button>
         </div>
-        <dl className="ml-auto grid w-full max-w-xs grid-cols-2 gap-1 border-t pt-4 text-sm">
-          <dt className="text-muted-foreground">Subtotal</dt>
-          <dd className="text-right tabular-nums">
-            {formatCents(preview.subtotalCents)}
-          </dd>
-          <dt className="text-muted-foreground">Descuento</dt>
-          <dd className="text-right tabular-nums">
-            −{formatCents(preview.discountCents)}
-          </dd>
-          <dt className="font-bold">Total estimado</dt>
-          <dd className="text-right font-display text-lg font-extrabold tabular-nums">
-            {formatCents(preview.totalCents)}
-          </dd>
-        </dl>
-        <p className="text-xs text-muted-foreground">
-          Los valores oficiales los calcula el sistema al guardar.
-        </p>
-      </Card>
-      {error ? <Alert tone="error">{error}</Alert> : null}
-      <div className="flex gap-2">
-        <Button
-          type="submit"
-          variant="flare"
-          disabled={create.isPending || update.isPending}
-        >
-          {order ? 'Guardar cambios' : 'Crear pedido'}
-        </Button>
-        <Button type="button" variant="outline" onClick={onCancel}>
-          Cancelar
-        </Button>
-      </div>
-    </form>
+      </form>
+    </RequiredFields>
   );
 }

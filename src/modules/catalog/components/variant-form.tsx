@@ -7,13 +7,14 @@ import { applyServerErrors } from '@/shared/forms/apply-server-errors';
 import { centsToInput, parseCount, parseToCents } from '@/shared/forms/numbers';
 import { Alert } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
-import { Card } from '@/shared/ui/card';
+import { useReportDirty } from '@/shared/ui/form-shell';
 import { TextField } from '@/shared/ui/text-field';
 import { useCreateVariant, useUpdateVariant } from '../api/mutations';
 import {
   variantFormSchema,
   type VariantFormValues,
 } from '../forms/catalog.schema';
+import { RequiredFields } from '@/shared/forms/required-fields';
 
 type VariantData = ProductDetail['variants'][number];
 
@@ -39,6 +40,7 @@ export function VariantForm({ productId, variant, onDone }: VariantFormProps) {
     },
   });
   const errors = form.formState.errors;
+  useReportDirty(form.formState.isDirty);
 
   const submit = form.handleSubmit(async (values) => {
     setError(undefined);
@@ -82,11 +84,8 @@ export function VariantForm({ productId, variant, onDone }: VariantFormProps) {
   });
 
   return (
-    <Card className="p-6">
-      <h3 className="mb-4 font-display text-[17px] font-bold">
-        {variant ? `Editar ${variant.sku}` : 'Nueva variante'}
-      </h3>
-      <form onSubmit={submit} noValidate className="grid gap-4 md:grid-cols-3">
+    <RequiredFields schema={variantFormSchema}>
+      <form onSubmit={submit} noValidate className="grid gap-4 md:grid-cols-2">
         <TextField
           label="SKU"
           disabled={variant !== undefined}
@@ -127,14 +126,14 @@ export function VariantForm({ productId, variant, onDone }: VariantFormProps) {
           </div>
         ) : null}
         <div className="flex gap-2 md:col-span-3">
-          <Button type="submit" disabled={create.isPending || update.isPending}>
-            Guardar
-          </Button>
           <Button type="button" variant="outline" onClick={onDone}>
             Cancelar
           </Button>
+          <Button type="submit" disabled={create.isPending || update.isPending}>
+            Guardar
+          </Button>
         </div>
       </form>
-    </Card>
+    </RequiredFields>
   );
 }

@@ -1,7 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Link, useNavigate } from '@tanstack/react-router';
+import { Link } from '@tanstack/react-router';
 import { Plus } from 'lucide-react';
-import { useState } from 'react';
 import { canAccess } from '@/shared/auth/can';
 import { useSession } from '@/shared/auth/session-context';
 import { PageHeader } from '@/shared/layout/page-header';
@@ -20,15 +19,12 @@ import {
   TableRow,
 } from '@/shared/ui/table';
 import { productsQueryOptions } from '../api/queries';
-import { ProductForm } from '../components/product-form';
 import { productsSearchSchema } from '../search';
 
 export function ProductsPage() {
   const { user } = useSession();
   const canManage = canAccess(user, ['admin', 'production']);
-  const navigate = useNavigate();
   const { search, setSearch } = useListSearch(productsSearchSchema);
-  const [creating, setCreating] = useState(false);
   const products = useQuery({
     ...productsQueryOptions({ page: search.page, pageSize: 20, q: search.q }),
     placeholderData: keepPreviousData,
@@ -46,28 +42,17 @@ export function ProductsPage() {
                 Todas las variantes
               </Link>
             </Button>
-            {canManage && !creating ? (
-              <Button variant="flare" onClick={() => setCreating(true)}>
-                <Plus aria-hidden="true" />
-                Nuevo modelo
+            {canManage ? (
+              <Button variant="flare" asChild>
+                <Link to="/products/new">
+                  <Plus aria-hidden="true" />
+                  Nuevo modelo
+                </Link>
               </Button>
             ) : null}
           </>
         }
       />
-      {creating ? (
-        <ProductForm
-          onDone={(createdId) => {
-            setCreating(false);
-            if (createdId) {
-              void navigate({
-                to: '/products/$id',
-                params: { id: createdId } as never,
-              });
-            }
-          }}
-        />
-      ) : null}
       <SearchInput
         label="Buscar modelo"
         value={search.q}

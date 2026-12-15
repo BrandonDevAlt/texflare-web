@@ -31,6 +31,7 @@ import {
   type FailFormValues,
   type ReceptionFormValues,
 } from '../forms/delivery.schema';
+import { RequiredFields } from '@/shared/forms/required-fields';
 
 type Panel = 'edit' | 'confirm' | 'fail' | 'cancel' | undefined;
 
@@ -66,31 +67,37 @@ function ReceptionPanel({ id, onDone }: { id: string; onDone: () => void }) {
       <h2 className="mb-4 font-display text-[17px] font-bold">
         Confirmar recepción
       </h2>
-      <form onSubmit={submit} noValidate className="grid gap-4 md:grid-cols-2">
-        <TextField
-          label="Recibido por"
-          error={errors.receivedBy?.message}
-          {...form.register('receivedBy')}
-        />
-        <TextField
-          label="Nota (opcional)"
-          error={errors.note?.message}
-          {...form.register('note')}
-        />
-        {error ? (
-          <div className="md:col-span-2">
-            <Alert tone="error">{error}</Alert>
+      <RequiredFields schema={receptionFormSchema}>
+        <form
+          onSubmit={submit}
+          noValidate
+          className="grid gap-4 md:grid-cols-2"
+        >
+          <TextField
+            label="Recibido por"
+            error={errors.receivedBy?.message}
+            {...form.register('receivedBy')}
+          />
+          <TextField
+            label="Nota (opcional)"
+            error={errors.note?.message}
+            {...form.register('note')}
+          />
+          {error ? (
+            <div className="md:col-span-2">
+              <Alert tone="error">{error}</Alert>
+            </div>
+          ) : null}
+          <div className="flex gap-2 md:col-span-2">
+            <Button type="submit" disabled={confirm.isPending}>
+              Confirmar entrega
+            </Button>
+            <Button type="button" variant="outline" onClick={onDone}>
+              Cancelar
+            </Button>
           </div>
-        ) : null}
-        <div className="flex gap-2 md:col-span-2">
-          <Button type="submit" disabled={confirm.isPending}>
-            Confirmar entrega
-          </Button>
-          <Button type="button" variant="outline" onClick={onDone}>
-            Cancelar
-          </Button>
-        </div>
-      </form>
+        </form>
+      </RequiredFields>
     </Card>
   );
 }
@@ -116,26 +123,32 @@ function FailPanel({ id, onDone }: { id: string; onDone: () => void }) {
       <h2 className="mb-4 font-display text-[17px] font-bold">
         Marcar como fallida
       </h2>
-      <form
-        onSubmit={submit}
-        noValidate
-        className="flex max-w-xl flex-col gap-4"
-      >
-        <TextField
-          label="Motivo"
-          error={form.formState.errors.reason?.message}
-          {...form.register('reason')}
-        />
-        {error ? <Alert tone="error">{error}</Alert> : null}
-        <div className="flex gap-2">
-          <Button type="submit" variant="destructive" disabled={fail.isPending}>
-            Marcar fallida
-          </Button>
-          <Button type="button" variant="outline" onClick={onDone}>
-            Cancelar
-          </Button>
-        </div>
-      </form>
+      <RequiredFields schema={failFormSchema}>
+        <form
+          onSubmit={submit}
+          noValidate
+          className="flex max-w-xl flex-col gap-4"
+        >
+          <TextField
+            label="Motivo"
+            error={form.formState.errors.reason?.message}
+            {...form.register('reason')}
+          />
+          {error ? <Alert tone="error">{error}</Alert> : null}
+          <div className="flex gap-2">
+            <Button
+              type="submit"
+              variant="destructive"
+              disabled={fail.isPending}
+            >
+              Marcar fallida
+            </Button>
+            <Button type="button" variant="outline" onClick={onDone}>
+              Cancelar
+            </Button>
+          </div>
+        </form>
+      </RequiredFields>
     </Card>
   );
 }

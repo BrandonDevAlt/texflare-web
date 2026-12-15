@@ -10,6 +10,7 @@ export const customersModule: AppModule = {
       to: '/customers',
       label: 'Clientes',
       order: 400,
+      group: 'sales',
       icon: Contact,
       roles: ['admin', 'sales', 'delivery'],
     },

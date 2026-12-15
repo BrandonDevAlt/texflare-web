@@ -10,6 +10,7 @@ import { Alert } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
 import { Pagination } from '@/shared/ui/pagination';
 import { Card } from '@/shared/ui/card';
+import { FormDialog } from '@/shared/ui/form-shell';
 import {
   Table,
   TableBody,
@@ -39,7 +40,7 @@ export function BranchesPage() {
         title="Sedes"
         description="Puntos físicos de tu negocio: stock, producción y entregas se separan por sede."
         actions={
-          canManage && !creating ? (
+          canManage ? (
             <Button variant="flare" onClick={() => setCreating(true)}>
               <Plus aria-hidden="true" />
               Nueva sede
@@ -47,11 +48,13 @@ export function BranchesPage() {
           ) : null
         }
       />
-      {creating ? (
-        <Card className="p-6">
-          <CreateBranchForm onDone={() => setCreating(false)} />
-        </Card>
-      ) : null}
+      <FormDialog
+        open={creating}
+        onClose={() => setCreating(false)}
+        title="Nueva sede"
+      >
+        <CreateBranchForm onDone={() => setCreating(false)} />
+      </FormDialog>
       {branches.isError ? (
         <Alert tone="error">{describeError(branches.error)}</Alert>
       ) : null}

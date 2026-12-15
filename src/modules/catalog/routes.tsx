@@ -18,6 +18,14 @@ export function createCatalogRoutes(parent: AnyRoute): AnyRoute[] {
     }),
     createRoute({
       getParentRoute: () => parent,
+      path: '/products/new',
+      component: lazyRouteComponent(
+        () => import('./pages/product-new-page'),
+        'ProductNewPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => parent,
       path: '/products/$id',
       component: lazyRouteComponent(
         () => import('./pages/product-detail-page'),

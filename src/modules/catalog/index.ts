@@ -10,6 +10,7 @@ export const catalogModule: AppModule = {
       to: '/products',
       label: 'Catálogo',
       order: 300,
+      group: 'inventory',
       icon: Shirt,
       roles: ['admin', 'sales', 'production', 'delivery'],
     },

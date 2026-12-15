@@ -1,4 +1,9 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { UserPlus } from 'lucide-react';
+import { useState } from 'react';
+import { Button } from '@/shared/ui/button';
+import { FormDialog } from '@/shared/ui/form-shell';
+import { AddMemberForm } from '../components/add-member-form';
 import { describeError } from '@/shared/api/error-message';
 import { usePageSearch } from '@/shared/router/use-page-search';
 import { PageHeader } from '@/shared/layout/page-header';
@@ -19,6 +24,7 @@ const PAGE_SIZE = 20;
 
 export function MembersPage() {
   const { page, setPage } = usePageSearch();
+  const [adding, setAdding] = useState(false);
   const members = useQuery({
     ...membersQueryOptions({ page, pageSize: PAGE_SIZE }),
     placeholderData: keepPreviousData,
@@ -29,7 +35,20 @@ export function MembersPage() {
       <PageHeader
         title="Equipo y roles"
         description="Los roles definen qué módulos ve cada persona. El propietario no se edita aquí."
+        actions={
+          <Button variant="flare" onClick={() => setAdding(true)}>
+            <UserPlus aria-hidden="true" />
+            Agregar persona
+          </Button>
+        }
       />
+      <FormDialog
+        open={adding}
+        onClose={() => setAdding(false)}
+        title="Agregar persona"
+      >
+        <AddMemberForm onDone={() => setAdding(false)} />
+      </FormDialog>
       {members.isError ? (
         <Alert tone="error">{describeError(members.error)}</Alert>
       ) : null}

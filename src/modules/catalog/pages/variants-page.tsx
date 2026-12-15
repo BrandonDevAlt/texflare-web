@@ -68,7 +68,7 @@ export function VariantsPage() {
                 <TableBody>
                   {variants.data.data.map((variant) => (
                     <TableRow key={variant.id}>
-                      <TableCell className="font-semibold">
+                      <TableCell className="font-mono text-[13px] font-semibold">
                         {variant.sku}
                       </TableCell>
                       <TableCell>

@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
+import { env } from '../config/env';
 
 interface PageHeaderProps {
   title: string;
@@ -16,15 +17,19 @@ export function PageHeader({
   eyebrow,
   actions,
 }: PageHeaderProps) {
+  // Each screen names itself in the tab and for screen readers.
+  useEffect(() => {
+    document.title = `${title} · ${env.VITE_APP_NAME}`;
+  }, [title]);
   return (
-    <header className="flex flex-wrap items-end justify-between gap-4">
+    <header className="stitch-b flex flex-wrap items-end justify-between gap-4 pb-5">
       <div className="flex flex-col gap-1">
         {eyebrow ? (
           <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="font-display text-3xl font-extrabold tracking-tight">
+        <h1 className="font-display text-3xl font-bold tracking-tight text-balance">
           {title}
         </h1>
         {description ? (

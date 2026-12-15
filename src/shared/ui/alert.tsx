@@ -31,7 +31,7 @@ export function Alert({ tone, children, className }: AlertProps) {
       transition={{ duration: 0.2 }}
       role={tone === 'error' ? 'alert' : 'status'}
       className={cn(
-        'flex items-start gap-2 rounded-[10px] px-3 py-2.5 text-sm',
+        'flex items-start gap-2 rounded-md px-3 py-2.5 text-sm',
         toneClasses[tone],
         className,
       )}

@@ -6,6 +6,7 @@ import { canAccess } from '@/shared/auth/can';
 import { useSession } from '@/shared/auth/session-context';
 import type { TenantRole } from '@/shared/auth/session.schema';
 import { PageHeader } from '@/shared/layout/page-header';
+import { SetupBanner } from '@/shared/onboarding/setup-banner';
 import { formatCents, formatLongDate } from '@/shared/lib/format';
 import { Button } from '@/shared/ui/button';
 import { Stagger, StaggerItem } from '@/shared/ui/motion';
@@ -16,6 +17,10 @@ import { MaterialAlerts } from '../components/material-alerts';
 import { ProductionPipeline } from '../components/production-pipeline';
 import { RecentOrders } from '../components/recent-orders';
 import { SalesTrend } from '../components/sales-trend';
+
+const formatCount = (current: number) => String(Math.round(current));
+const formatAnimatedCents = (current: number) =>
+  formatCents(Math.round(current));
 
 /** Which roles see each block (docs/frontend/diseno.md §12). The owner always passes. */
 const access = {
@@ -85,6 +90,8 @@ export function HomePage() {
         }
       />
 
+      <SetupBanner />
+
       <Stagger
         aria-label="Indicadores"
         className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4"
@@ -94,6 +101,9 @@ export function HomePage() {
             <KpiCard
               label="Órdenes en producción"
               value={production ? String(active) : dash}
+              {...(production
+                ? { animated: { value: active, format: formatCount } }
+                : {})}
               icon={Factory}
             >
               <span>
@@ -109,6 +119,14 @@ export function HomePage() {
             <KpiCard
               label="Insumos bajo mínimo"
               value={alerts.data ? String(alerts.data.meta.total) : dash}
+              {...(alerts.data
+                ? {
+                    animated: {
+                      value: alerts.data.meta.total,
+                      format: formatCount,
+                    },
+                  }
+                : {})}
               icon={TriangleAlert}
               iconClassName="bg-warning-soft text-warning-soft-fg"
             >
@@ -140,6 +158,14 @@ export function HomePage() {
               featured
               label="Ganancia estimada del mes"
               value={profit.data ? formatCents(profit.data.profitCents) : dash}
+              {...(profit.data
+                ? {
+                    animated: {
+                      value: profit.data.profitCents,
+                      format: formatAnimatedCents,
+                    },
+                  }
+                : {})}
               icon={TrendingUp}
             >
               <span>Ingresos menos gastos y materia prima</span>

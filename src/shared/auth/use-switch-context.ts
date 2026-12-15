@@ -16,6 +16,7 @@ export function useSwitchContext() {
   const navigate = useNavigate();
 
   return useMutation({
+    meta: { silent: true },
     mutationFn: async (target: { tenantId: string; branchId?: string }) =>
       parseResponse(
         sessionUserSchema,

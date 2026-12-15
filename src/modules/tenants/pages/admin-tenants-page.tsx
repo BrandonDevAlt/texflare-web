@@ -14,6 +14,7 @@ import {
   createTenantFormSchema,
   type CreateTenantFormValues,
 } from '../forms/tenant.schema';
+import { RequiredFields } from '@/shared/forms/required-fields';
 
 export function AdminTenantsPage() {
   const { user } = useSession();
@@ -57,33 +58,35 @@ export function AdminTenantsPage() {
         description="Crea el negocio con su primera sede. El propietario recibe un enlace para fijar su contraseña."
       />
       <Card className="p-6">
-        <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-          <TextField
-            label="Nombre del negocio"
-            error={errors.businessName?.message}
-            {...form.register('businessName')}
-          />
-          <TextField
-            label="Nombre de la primera sede"
-            error={errors.branchName?.message}
-            {...form.register('branchName')}
-          />
-          <TextField
-            label="Correo del propietario"
-            type="email"
-            error={errors.ownerEmail?.message}
-            {...form.register('ownerEmail')}
-          />
-          {error ? <Alert tone="error">{error}</Alert> : null}
-          {createdFor ? (
-            <Alert tone="success">
-              Negocio creado. Se envió un enlace a {createdFor}.
-            </Alert>
-          ) : null}
-          <Button type="submit" variant="flare" disabled={create.isPending}>
-            Crear negocio
-          </Button>
-        </form>
+        <RequiredFields schema={createTenantFormSchema}>
+          <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+            <TextField
+              label="Nombre del negocio"
+              error={errors.businessName?.message}
+              {...form.register('businessName')}
+            />
+            <TextField
+              label="Nombre de la primera sede"
+              error={errors.branchName?.message}
+              {...form.register('branchName')}
+            />
+            <TextField
+              label="Correo del propietario"
+              type="email"
+              error={errors.ownerEmail?.message}
+              {...form.register('ownerEmail')}
+            />
+            {error ? <Alert tone="error">{error}</Alert> : null}
+            {createdFor ? (
+              <Alert tone="success">
+                Negocio creado. Se envió un enlace a {createdFor}.
+              </Alert>
+            ) : null}
+            <Button type="submit" variant="flare" disabled={create.isPending}>
+              Crear negocio
+            </Button>
+          </form>
+        </RequiredFields>
       </Card>
     </section>
   );

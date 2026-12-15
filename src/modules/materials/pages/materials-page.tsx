@@ -1,7 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { Plus } from 'lucide-react';
-import { useState } from 'react';
 import { formatCents } from '@/shared/lib/money';
 import { materialUnitLabels } from '@/shared/lib/labels';
 import { PageHeader } from '@/shared/layout/page-header';
@@ -21,14 +20,12 @@ import {
   TableRow,
 } from '@/shared/ui/table';
 import { materialsQueryOptions } from '../api/queries';
-import { MaterialForm } from '../components/material-form';
 import { materialsSearchSchema } from '../search';
 
 const PAGE_SIZE = 20;
 
 export function MaterialsPage() {
   const { search, setSearch } = useListSearch(materialsSearchSchema);
-  const [creating, setCreating] = useState(false);
   const materials = useQuery({
     ...materialsQueryOptions({
       page: search.page,
@@ -51,16 +48,15 @@ export function MaterialsPage() {
             <Button variant="outline" asChild>
               <Link to="/material-movements">Movimientos</Link>
             </Button>
-            {creating ? null : (
-              <Button variant="flare" onClick={() => setCreating(true)}>
+            <Button variant="flare" asChild>
+              <Link to="/materials/new">
                 <Plus aria-hidden="true" />
                 Nuevo material
-              </Button>
-            )}
+              </Link>
+            </Button>
           </>
         }
       />
-      {creating ? <MaterialForm onDone={() => setCreating(false)} /> : null}
       <SearchInput
         label="Buscar material"
         value={search.q}
@@ -92,7 +88,9 @@ export function MaterialsPage() {
                     const low = material.totalStock <= material.minStock;
                     return (
                       <TableRow key={material.id}>
-                        <TableCell>{material.code}</TableCell>
+                        <TableCell className="font-mono text-[13px]">
+                          {material.code}
+                        </TableCell>
                         <TableCell className="font-semibold">
                           <Link
                             to="/materials/$id"

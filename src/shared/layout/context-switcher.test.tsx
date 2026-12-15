@@ -64,9 +64,13 @@ describe('ContextSwitcher', () => {
       user: testUser({ activeBranchId: 'b1' }),
     });
 
-    const select = await screen.findByLabelText('Sede');
-    expect(screen.queryByRole('option', { name: 'Cerrada' })).toBeNull();
-    await user.selectOptions(select, 'Local Sur');
+    await user.click(
+      await screen.findByRole('button', { name: /Negocio y sede/ }),
+    );
+    expect(screen.queryByRole('menuitem', { name: 'Cerrada' })).toBeNull();
+    await user.click(
+      await screen.findByRole('menuitem', { name: 'Local Sur' }),
+    );
 
     await waitFor(() =>
       expect(calls.some((call) => call.path.endsWith('switch-tenant'))).toBe(
@@ -89,7 +93,11 @@ describe('ContextSwitcher', () => {
       }),
     });
     renderPage(<ContextSwitcher />, { user: twoBusinesses });
-    expect(await screen.findByLabelText('Negocio')).toBeInTheDocument();
+    const user = userEvent.setup();
+    await user.click(
+      await screen.findByRole('button', { name: /Negocio y sede/ }),
+    );
+    expect(await screen.findByText('Negocio')).toBeInTheDocument();
   });
 
   it('shows just the business name with a single membership', async () => {
@@ -103,6 +111,6 @@ describe('ContextSwitcher', () => {
     });
     renderPage(<ContextSwitcher />, { user: testUser() });
     expect(await screen.findByText('Deportes Norte')).toBeInTheDocument();
-    expect(screen.queryByLabelText('Negocio')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Negocio y sede/ })).toBeNull();
   });
 });

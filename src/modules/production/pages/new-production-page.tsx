@@ -1,36 +1,37 @@
-import { Link, useNavigate } from '@tanstack/react-router';
-import { ArrowLeft } from 'lucide-react';
-import { PageHeader } from '@/shared/layout/page-header';
+import { useNavigate } from '@tanstack/react-router';
+import { RecordView, useRecordEditor } from '@/shared/layout/record-view';
+import { FormStatusProvider } from '@/shared/ui/form-status';
 import { ProductionForm } from '../components/production-form';
+
+const LIST = { to: '/production-orders', search: { page: 1 } };
 
 export function NewProductionPage() {
   const navigate = useNavigate();
-  const back = () =>
-    void navigate({ to: '/production-orders', search: { page: 1 } as never });
+  const editor = useRecordEditor();
+
   return (
-    <section className="flex max-w-4xl flex-col gap-6">
-      <Link
-        to="/production-orders"
-        search={{ page: 1 } as never}
-        className="flex items-center gap-1 text-sm text-primary hover:underline"
-      >
-        <ArrowLeft aria-hidden="true" className="size-4" />
-        Producción
-      </Link>
-      <PageHeader
-        title="Nueva orden de producción"
-        description="Se crea planificada; la materia prima se consume al iniciarla."
-      />
-      <ProductionForm
-        onCancel={back}
-        onDone={(id) =>
-          void navigate(
-            id
-              ? { to: '/production-orders/$id', params: { id } as never }
-              : { to: '/production-orders', search: { page: 1 } as never },
-          )
-        }
-      />
-    </section>
+    <RecordView
+      bare
+      breadcrumb={[{ label: 'Producción', ...LIST }, { label: 'Nueva orden' }]}
+      title="Nueva orden de producción"
+      subtitle="Se crea planificada; la materia prima se consume al iniciarla."
+    >
+      {editor.guard}
+      <FormStatusProvider {...editor.status}>
+        <ProductionForm
+          onCancel={() =>
+            void navigate({ ...LIST, search: LIST.search as never })
+          }
+          onDone={(id) => {
+            editor.allowLeave();
+            void navigate(
+              id
+                ? { to: '/production-orders/$id', params: { id } as never }
+                : { ...LIST, search: LIST.search as never },
+            );
+          }}
+        />
+      </FormStatusProvider>
+    </RecordView>
   );
 }

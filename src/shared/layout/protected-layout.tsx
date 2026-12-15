@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from '@tanstack/react-router';
-import { useEffect, useRef } from 'react';
+import { Suspense, useEffect, useRef, type ReactNode } from 'react';
 import { useSession } from '../auth/session-context';
 import type { NavItem } from '../router/app-module';
 import { Button } from '../ui/button';
@@ -8,19 +8,24 @@ import { AppShell } from './app-shell';
 /** Guard of every private route: waits for the session, then shows the shell. */
 export function ProtectedLayout({
   navItems,
+  publicHome,
 }: {
   navItems: readonly NavItem[];
+  /** Shown instead of the sign-in redirect when a visitor opens `/`. */
+  publicHome?: ReactNode;
 }) {
   const session = useSession();
   const location = useLocation();
   const navigate = useNavigate();
   const redirected = useRef(false);
   const anonymous = session.status === 'anonymous';
+  const showPublicHome =
+    anonymous && publicHome !== undefined && location.pathname === '/';
 
   // Redirect exactly once: <Navigate> re-fired on every render while the
   // router was still resolving the new location, freezing the tab.
   useEffect(() => {
-    if (anonymous && !redirected.current) {
+    if (anonymous && !showPublicHome && !redirected.current) {
       redirected.current = true;
       void navigate({
         to: '/sign-in',
@@ -28,7 +33,11 @@ export function ProtectedLayout({
         replace: true,
       });
     }
-  }, [anonymous, location.href, navigate]);
+  }, [anonymous, showPublicHome, location.href, navigate]);
+
+  if (showPublicHome) {
+    return <Suspense fallback={null}>{publicHome}</Suspense>;
+  }
 
   if (session.status === 'error') {
     return (

@@ -16,5 +16,21 @@ export function createSuppliersRoutes(parent: AnyRoute): AnyRoute[] {
         'SuppliersPage',
       ),
     }),
+    createRoute({
+      getParentRoute: () => parent,
+      path: '/suppliers/new',
+      component: lazyRouteComponent(
+        () => import('./pages/supplier-new-page'),
+        'SupplierNewPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => parent,
+      path: '/suppliers/$id',
+      component: lazyRouteComponent(
+        () => import('./pages/supplier-detail-page'),
+        'SupplierDetailPage',
+      ),
+    }),
   ];
 }

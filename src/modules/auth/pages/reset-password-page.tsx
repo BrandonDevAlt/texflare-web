@@ -12,6 +12,7 @@ import {
   resetPasswordFormSchema,
   type ResetPasswordFormValues,
 } from '../forms/reset-password.schema';
+import { RequiredFields } from '@/shared/forms/required-fields';
 
 export function ResetPasswordPage() {
   const search: { token?: unknown } = useSearch({ strict: false });
@@ -61,26 +62,28 @@ export function ResetPasswordPage() {
 
   return (
     <AuthLayout title="Nueva contraseña">
-      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-        <TextField
-          label="Contraseña nueva (mínimo 12 caracteres)"
-          type="password"
-          autoComplete="new-password"
-          error={errors.password?.message}
-          {...form.register('password')}
-        />
-        <TextField
-          label="Repite la contraseña"
-          type="password"
-          autoComplete="new-password"
-          error={errors.confirmPassword?.message}
-          {...form.register('confirmPassword')}
-        />
-        {formError ? <Alert tone="error">{formError}</Alert> : null}
-        <Button type="submit" disabled={reset.isPending}>
-          Cambiar contraseña
-        </Button>
-      </form>
+      <RequiredFields schema={resetPasswordFormSchema}>
+        <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+          <TextField
+            label="Contraseña nueva (mínimo 12 caracteres)"
+            type="password"
+            autoComplete="new-password"
+            error={errors.password?.message}
+            {...form.register('password')}
+          />
+          <TextField
+            label="Repite la contraseña"
+            type="password"
+            autoComplete="new-password"
+            error={errors.confirmPassword?.message}
+            {...form.register('confirmPassword')}
+          />
+          {formError ? <Alert tone="error">{formError}</Alert> : null}
+          <Button type="submit" disabled={reset.isPending}>
+            Cambiar contraseña
+          </Button>
+        </form>
+      </RequiredFields>
       {formError ? (
         <Link to="/forgot-password">Pedir un enlace nuevo</Link>
       ) : null}

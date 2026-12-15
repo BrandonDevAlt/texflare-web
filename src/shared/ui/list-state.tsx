@@ -1,7 +1,8 @@
-import { SearchX } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { describeError } from '../api/error-message';
 import { Alert } from './alert';
+import { EmptyArt } from './empty-art';
+import { Skeleton } from './skeleton';
 
 interface ListStateProps {
   isPending: boolean;
@@ -25,15 +26,21 @@ export function ListState({
   }
   if (isPending) {
     return (
-      <p role="status" className="text-sm text-muted-foreground">
-        Cargando…
-      </p>
+      <div
+        role="status"
+        aria-label="Cargando"
+        className="flex flex-col gap-2 rounded-lg border bg-card p-4"
+      >
+        {Array.from({ length: 5 }, (_, index) => (
+          <Skeleton key={index} className="h-10 w-full" />
+        ))}
+      </div>
     );
   }
   if (isEmpty) {
     return (
-      <div className="flex flex-col items-center gap-2 rounded-xl border bg-card px-6 py-12 text-center">
-        <SearchX aria-hidden="true" className="size-8 text-muted-foreground" />
+      <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-input bg-card px-6 py-12 text-center">
+        <EmptyArt className="w-28 text-muted-foreground" />
         <p className="text-sm text-muted-foreground">{emptyText}</p>
       </div>
     );

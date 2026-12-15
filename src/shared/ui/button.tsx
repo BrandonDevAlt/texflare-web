@@ -4,13 +4,14 @@ import type { ButtonHTMLAttributes } from 'react';
 import { cn } from '../lib/cn';
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-[10px] text-sm font-semibold whitespace-nowrap transition-[color,background-color,transform,box-shadow] active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-semibold whitespace-nowrap transition-[color,background-color,transform,box-shadow] active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default: 'bg-primary text-primary-foreground hover:bg-primary/90',
         /** The single primary call to action of a view (orange). */
-        flare: 'bg-flare text-flare-foreground hover:bg-flare/90',
+        flare:
+          'bg-flare text-flare-foreground shadow-[0_2px_0_0_var(--ink-shadow)] hover:bg-flare/90 active:translate-y-px active:shadow-none',
         destructive:
           'bg-destructive text-destructive-foreground hover:bg-destructive/90',
         outline:
@@ -23,6 +24,7 @@ const buttonVariants = cva(
       size: {
         default: 'h-11 px-4 py-2',
         sm: 'h-9 gap-1.5 px-3 text-[13px]',
+        lg: 'h-12 px-6 text-base',
         icon: 'size-11',
       },
     },

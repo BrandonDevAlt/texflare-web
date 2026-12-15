@@ -22,7 +22,7 @@ import {
 import { useListSearch } from '@/shared/router/use-list-search';
 import { Alert } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
-import { Card } from '@/shared/ui/card';
+import { FormDialog, useReportDirty } from '@/shared/ui/form-shell';
 import { ListState } from '@/shared/ui/list-state';
 import { MovementsTable } from '@/shared/ui/movements-table';
 import { Pagination } from '@/shared/ui/pagination';
@@ -38,6 +38,7 @@ import {
   type InventoryMovementFormValues,
 } from '../forms/movement.schema';
 import { movementsSearchSchema } from '../search';
+import { RequiredFields } from '@/shared/forms/required-fields';
 
 function MovementForm({ onDone }: { onDone: () => void }) {
   const record = useRecordInventoryMovement();
@@ -55,6 +56,7 @@ function MovementForm({ onDone }: { onDone: () => void }) {
     },
   });
   const errors = form.formState.errors;
+  useReportDirty(form.formState.isDirty);
 
   const submit = form.handleSubmit(async (values) => {
     setError(undefined);
@@ -89,10 +91,7 @@ function MovementForm({ onDone }: { onDone: () => void }) {
   });
 
   return (
-    <Card className="p-6">
-      <h2 className="mb-4 font-display text-[17px] font-bold">
-        Registrar movimiento manual
-      </h2>
+    <RequiredFields schema={inventoryMovementFormSchema}>
       <form onSubmit={submit} noValidate className="grid gap-4 md:grid-cols-2">
         <VariantSelect
           label="Variante"
@@ -145,16 +144,16 @@ function MovementForm({ onDone }: { onDone: () => void }) {
             <Alert tone="error">{error}</Alert>
           </div>
         ) : null}
-        <div className="flex gap-2 md:col-span-2">
-          <Button type="submit" disabled={record.isPending}>
-            Registrar
-          </Button>
+        <div className="flex justify-end gap-2 md:col-span-2">
           <Button type="button" variant="outline" onClick={onDone}>
             Cancelar
           </Button>
+          <Button type="submit" disabled={record.isPending}>
+            Registrar
+          </Button>
         </div>
       </form>
-    </Card>
+    </RequiredFields>
   );
 }
 
@@ -189,7 +188,7 @@ export function InventoryMovementsPage() {
         title="Movimientos de inventario"
         description="Las ventas, devoluciones por cambio y la producción las crea el sistema. Los ajustes manuales los hacen administración y producción."
         actions={
-          canManage && !recording ? (
+          canManage ? (
             <Button variant="flare" onClick={() => setRecording(true)}>
               <Plus aria-hidden="true" />
               Registrar movimiento
@@ -197,7 +196,13 @@ export function InventoryMovementsPage() {
           ) : null
         }
       />
-      {recording ? <MovementForm onDone={() => setRecording(false)} /> : null}
+      <FormDialog
+        open={recording}
+        onClose={() => setRecording(false)}
+        title="Registrar movimiento manual"
+      >
+        <MovementForm onDone={() => setRecording(false)} />
+      </FormDialog>
       <div className="max-w-xs">
         <SelectField
           label="Filtrar por tipo"

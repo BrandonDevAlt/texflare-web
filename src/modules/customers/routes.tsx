@@ -18,6 +18,14 @@ export function createCustomersRoutes(parent: AnyRoute): AnyRoute[] {
     }),
     createRoute({
       getParentRoute: () => parent,
+      path: '/customers/new',
+      component: lazyRouteComponent(
+        () => import('./pages/customer-new-page'),
+        'CustomerNewPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => parent,
       path: '/customers/$id',
       component: lazyRouteComponent(
         () => import('./pages/customer-detail-page'),

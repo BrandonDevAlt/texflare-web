@@ -11,7 +11,7 @@ export function ReportNav() {
   return (
     <nav
       aria-label="Reportes"
-      className="flex flex-wrap gap-1 rounded-[10px] bg-muted p-1"
+      className="flex flex-wrap gap-1 rounded-md bg-muted p-1"
     >
       {links.map((link) => (
         <Link

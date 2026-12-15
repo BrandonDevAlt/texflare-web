@@ -7,7 +7,7 @@ import { applyServerErrors } from '@/shared/forms/apply-server-errors';
 import { nullIfEmpty, omitEmpty } from '@/shared/forms/fields';
 import { Alert } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
-import { Card } from '@/shared/ui/card';
+import { useReportDirty, useReportPending } from '@/shared/ui/form-status';
 import { TextAreaField } from '@/shared/ui/textarea-field';
 import { TextField } from '@/shared/ui/text-field';
 import { useCreateCustomer, useUpdateCustomer } from '../api/mutations';
@@ -15,6 +15,7 @@ import {
   customerFormSchema,
   type CustomerFormValues,
 } from '../forms/customer.schema';
+import { RequiredFields } from '@/shared/forms/required-fields';
 
 const fields = [
   'name',
@@ -28,9 +29,15 @@ const fields = [
 export function CustomerForm({
   customer,
   onDone,
+  formId,
+  hideActions = false,
 }: {
   customer?: Customer | undefined;
-  onDone: () => void;
+  onDone: (savedId?: string) => void;
+  /** `id` of the `<form>`, so a page-level Save button can submit it. */
+  formId?: string;
+  /** The page renders Save/Discard; the form shows no buttons. */
+  hideActions?: boolean;
 }) {
   const create = useCreateCustomer();
   const update = useUpdateCustomer();
@@ -47,10 +54,13 @@ export function CustomerForm({
     },
   });
   const errors = form.formState.errors;
+  useReportDirty(form.formState.isDirty);
+  useReportPending(create.isPending || update.isPending);
 
   const submit = form.handleSubmit(async (values) => {
     setError(undefined);
     try {
+      let savedId: string | undefined;
       if (customer) {
         await update.mutateAsync({
           id: customer.id,
@@ -63,8 +73,9 @@ export function CustomerForm({
             notes: nullIfEmpty(values.notes),
           },
         });
+        form.reset(values);
       } else {
-        await create.mutateAsync({
+        const response = await create.mutateAsync({
           name: values.name,
           ...(omitEmpty(values.email) ? { email: values.email.trim() } : {}),
           ...(omitEmpty(values.phone) ? { phone: values.phone.trim() } : {}),
@@ -76,8 +87,10 @@ export function CustomerForm({
             : {}),
           ...(omitEmpty(values.notes) ? { notes: values.notes.trim() } : {}),
         });
+        const created = (response.data as { id?: unknown } | undefined)?.id;
+        savedId = typeof created === 'string' ? created : undefined;
       }
-      onDone();
+      onDone(savedId);
     } catch (cause) {
       if (!applyServerErrors(cause, fields, form.setError)) {
         setError(describeError(cause, { 404: 'El cliente ya no existe.' }));
@@ -86,11 +99,13 @@ export function CustomerForm({
   });
 
   return (
-    <Card className="p-6">
-      <h2 className="mb-4 font-display text-[17px] font-bold">
-        {customer ? `Editar ${customer.name}` : 'Nuevo cliente'}
-      </h2>
-      <form onSubmit={submit} noValidate className="grid gap-4 md:grid-cols-2">
+    <RequiredFields schema={customerFormSchema}>
+      <form
+        id={formId}
+        onSubmit={submit}
+        noValidate
+        className="grid gap-4 md:grid-cols-2"
+      >
         <TextField
           label="Nombre"
           error={errors.name?.message}
@@ -131,15 +146,20 @@ export function CustomerForm({
             <Alert tone="error">{error}</Alert>
           </div>
         ) : null}
-        <div className="flex gap-2 md:col-span-2">
-          <Button type="submit" disabled={create.isPending || update.isPending}>
-            Guardar
-          </Button>
-          <Button type="button" variant="outline" onClick={onDone}>
-            Cancelar
-          </Button>
-        </div>
+        {hideActions ? null : (
+          <div className="flex justify-end gap-2 md:col-span-2">
+            <Button type="button" variant="outline" onClick={() => onDone()}>
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              disabled={create.isPending || update.isPending}
+            >
+              Guardar
+            </Button>
+          </div>
+        )}
       </form>
-    </Card>
+    </RequiredFields>
   );
 }

@@ -10,6 +10,7 @@ export const suppliersModule: AppModule = {
       to: '/suppliers',
       label: 'Proveedores',
       order: 210,
+      group: 'inventory',
       icon: Handshake,
       roles: ['admin', 'production'],
     },

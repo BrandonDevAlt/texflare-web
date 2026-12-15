@@ -2,10 +2,15 @@ import type { AnyRoute } from '@tanstack/react-router';
 import type { LucideIcon } from 'lucide-react';
 import type { TenantRole } from '../auth/session.schema';
 
+export type NavGroup =
+  'sales' | 'production' | 'inventory' | 'finance' | 'settings';
+
 export interface NavItem {
   to: string;
   label: string;
   order: number;
+  /** Section of the sidebar. Omitted for the home item. */
+  group?: NavGroup;
   icon?: LucideIcon;
   /** Roles that see the item. Empty/undefined: any signed-in user. */
   roles?: readonly TenantRole[];

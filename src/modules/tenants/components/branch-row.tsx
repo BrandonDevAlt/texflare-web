@@ -14,6 +14,7 @@ import {
   updateBranchFormSchema,
   type UpdateBranchFormValues,
 } from '../forms/branch.schema';
+import { RequiredFields } from '@/shared/forms/required-fields';
 
 interface BranchRowProps {
   branch: Branch;
@@ -63,39 +64,41 @@ export function BranchRow({ branch, canManage }: BranchRowProps) {
     return (
       <TableRow>
         <TableCell colSpan={5}>
-          <form
-            onSubmit={save}
-            noValidate
-            className="flex max-w-md flex-col gap-3 py-2"
-          >
-            <TextField
-              label={`Nombre de la sede ${branch.code}`}
-              error={form.formState.errors.name?.message}
-              {...form.register('name')}
-            />
-            <TextField
-              label="Dirección (vacía la borra)"
-              error={form.formState.errors.address?.message}
-              {...form.register('address')}
-            />
-            {error ? <Alert tone="error">{error}</Alert> : null}
-            <div className="flex gap-2">
-              <Button type="submit" disabled={update.isPending}>
-                Guardar
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  form.reset();
-                  setError(undefined);
-                  setMode('view');
-                }}
-              >
-                Cancelar
-              </Button>
-            </div>
-          </form>
+          <RequiredFields schema={updateBranchFormSchema}>
+            <form
+              onSubmit={save}
+              noValidate
+              className="flex max-w-md flex-col gap-3 py-2"
+            >
+              <TextField
+                label={`Nombre de la sede ${branch.code}`}
+                error={form.formState.errors.name?.message}
+                {...form.register('name')}
+              />
+              <TextField
+                label="Dirección (vacía la borra)"
+                error={form.formState.errors.address?.message}
+                {...form.register('address')}
+              />
+              {error ? <Alert tone="error">{error}</Alert> : null}
+              <div className="flex gap-2">
+                <Button type="submit" disabled={update.isPending}>
+                  Guardar
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    form.reset();
+                    setError(undefined);
+                    setMode('view');
+                  }}
+                >
+                  Cancelar
+                </Button>
+              </div>
+            </form>
+          </RequiredFields>
         </TableCell>
       </TableRow>
     );
@@ -105,7 +108,7 @@ export function BranchRow({ branch, canManage }: BranchRowProps) {
     <>
       <TableRow>
         <TableCell className="font-semibold">{branch.name}</TableCell>
-        <TableCell>{branch.code}</TableCell>
+        <TableCell className="font-mono text-[13px]">{branch.code}</TableCell>
         <TableCell>{branch.address ?? '—'}</TableCell>
         <TableCell>
           <Badge tone={branch.isActive ? 'success' : 'neutral'} dot>

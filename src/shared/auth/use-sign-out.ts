@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
+import { queryKeys } from '../api/query-keys';
 import {
   useAuthControllerSignOut,
   useAuthControllerSignOutEverywhere,
@@ -16,7 +17,13 @@ export function useSignOut() {
     try {
       await run();
     } finally {
-      queryClient.clear();
+      // Drop every cached query except the session, which becomes anonymous:
+      // clear() left the mounted session observer holding the old user, so
+      // /sign-in saw a signed-in user and bounced back to the dashboard.
+      queryClient.removeQueries({
+        predicate: (query) => query.queryKey[0] !== queryKeys.session[0],
+      });
+      queryClient.setQueryData(queryKeys.session, null);
       await navigate({ to: '/sign-in' });
     }
   }

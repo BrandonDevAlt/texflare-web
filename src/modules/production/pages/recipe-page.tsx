@@ -22,6 +22,7 @@ import {
   recipeFormSchema,
   type RecipeFormValues,
 } from '../forms/production.schema';
+import { RequiredFields } from '@/shared/forms/required-fields';
 
 function RecipeForm({
   variantId,
@@ -67,72 +68,74 @@ function RecipeForm({
   });
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-      <Card className="flex flex-col gap-4 p-6">
-        {lines.fields.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Esta variante todavía no tiene receta.
-          </p>
-        ) : null}
-        <ul className="flex flex-col gap-4">
-          {lines.fields.map((field, index) => (
-            <li
-              key={field.id}
-              className="grid items-end gap-3 md:grid-cols-[1fr_10rem_auto]"
-            >
-              <MaterialSelect
-                label={`Material ${index + 1}`}
-                placeholder="Elige un material"
-                disabled={!canManage}
-                error={errors.lines?.[index]?.materialId?.message}
-                {...form.register(`lines.${index}.materialId`)}
-              />
-              <TextField
-                label={`Cantidad por unidad ${index + 1}`}
-                inputMode="decimal"
-                disabled={!canManage}
-                error={errors.lines?.[index]?.quantityPerUnit?.message}
-                {...form.register(`lines.${index}.quantityPerUnit`)}
-              />
-              {canManage ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon"
-                  aria-label={`Quitar material ${index + 1}`}
-                  onClick={() => lines.remove(index)}
-                >
-                  <Trash2 aria-hidden="true" />
-                </Button>
-              ) : null}
-            </li>
-          ))}
-        </ul>
+    <RequiredFields schema={recipeFormSchema}>
+      <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+        <Card className="flex flex-col gap-4 p-6">
+          {lines.fields.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              Esta variante todavía no tiene receta.
+            </p>
+          ) : null}
+          <ul className="flex flex-col gap-4">
+            {lines.fields.map((field, index) => (
+              <li
+                key={field.id}
+                className="grid items-end gap-3 md:grid-cols-[1fr_10rem_auto]"
+              >
+                <MaterialSelect
+                  label={`Material ${index + 1}`}
+                  placeholder="Elige un material"
+                  disabled={!canManage}
+                  error={errors.lines?.[index]?.materialId?.message}
+                  {...form.register(`lines.${index}.materialId`)}
+                />
+                <TextField
+                  label={`Cantidad por unidad ${index + 1}`}
+                  inputMode="decimal"
+                  disabled={!canManage}
+                  error={errors.lines?.[index]?.quantityPerUnit?.message}
+                  {...form.register(`lines.${index}.quantityPerUnit`)}
+                />
+                {canManage ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    aria-label={`Quitar material ${index + 1}`}
+                    onClick={() => lines.remove(index)}
+                  >
+                    <Trash2 aria-hidden="true" />
+                  </Button>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+          {canManage ? (
+            <div>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() =>
+                  lines.append({ materialId: '', quantityPerUnit: '1' })
+                }
+              >
+                <Plus aria-hidden="true" />
+                Agregar material
+              </Button>
+            </div>
+          ) : null}
+        </Card>
+        {error ? <Alert tone="error">{error}</Alert> : null}
+        {saved ? <Alert tone="success">Receta guardada.</Alert> : null}
         {canManage ? (
           <div>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() =>
-                lines.append({ materialId: '', quantityPerUnit: '1' })
-              }
-            >
-              <Plus aria-hidden="true" />
-              Agregar material
+            <Button type="submit" disabled={save.isPending}>
+              Guardar receta
             </Button>
           </div>
         ) : null}
-      </Card>
-      {error ? <Alert tone="error">{error}</Alert> : null}
-      {saved ? <Alert tone="success">Receta guardada.</Alert> : null}
-      {canManage ? (
-        <div>
-          <Button type="submit" disabled={save.isPending}>
-            Guardar receta
-          </Button>
-        </div>
-      ) : null}
-    </form>
+      </form>
+    </RequiredFields>
   );
 }
 

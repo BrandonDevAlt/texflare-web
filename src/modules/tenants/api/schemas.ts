@@ -14,3 +14,10 @@ export const memberSchema = z.object({
 export type Member = z.infer<typeof memberSchema>;
 
 export const memberPageSchema = pageSchema(memberSchema);
+
+/** Result of adding a person; `temporaryPassword` exists only for a brand-new account. */
+export const addedMemberSchema = z.object({
+  membershipId: z.string(),
+  email: z.string(),
+  temporaryPassword: z.string().optional(),
+});

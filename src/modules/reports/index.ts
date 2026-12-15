@@ -10,6 +10,7 @@ export const reportsModule: AppModule = {
       to: '/reports/sales',
       label: 'Reportes',
       order: 650,
+      group: 'finance',
       icon: ChartColumn,
       roles: ['admin'],
     },

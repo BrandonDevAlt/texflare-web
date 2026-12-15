@@ -1,34 +1,55 @@
 import { useId, type ComponentProps } from 'react';
 import { cn } from '../lib/cn';
+import { useIsRequired } from '../forms/required-fields';
 import { Input } from './input';
 import { Label } from './label';
+import { REQUIRED_MARK } from './required-mark';
 
 interface TextFieldProps extends ComponentProps<'input'> {
   label: string;
   error?: string | undefined;
+  /** Help text under the field, linked with `aria-describedby`. */
+  hint?: string;
 }
 
 /** Labelled shadcn `Input` with an accessible error message. 44 px tall. */
 export function TextField({
   label,
   error,
+  hint,
   className,
+  required,
   ...props
 }: TextFieldProps) {
   const id = useId();
   const errorId = `${id}-error`;
+  const hintId = `${id}-hint`;
+  const isRequired = useIsRequired(props.name, required);
+  const describedBy =
+    [hint ? hintId : undefined, error ? errorId : undefined]
+      .filter(Boolean)
+      .join(' ') || undefined;
   return (
     <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id} className="text-sm font-medium">
+      <Label
+        htmlFor={id}
+        className={cn('text-sm font-medium', isRequired && REQUIRED_MARK)}
+      >
         {label}
       </Label>
       <Input
         id={id}
         aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : undefined}
-        className={cn('h-11 rounded-[10px] bg-card px-3', className)}
+        aria-required={isRequired ? true : undefined}
+        aria-describedby={describedBy}
+        className={cn('h-11 rounded-md bg-card px-3', className)}
         {...props}
       />
+      {hint ? (
+        <p id={hintId} className="text-xs text-muted-foreground">
+          {hint}
+        </p>
+      ) : null}
       {error ? (
         <p id={errorId} role="alert" className="text-sm text-danger-soft-fg">
           {error}
